@@ -173,8 +173,6 @@ var Grid = (function() {
 		// position (top) of the expanded item
 		// used to know if the preview will expand in a different row
 		previewPos = -1,
-		// extra amount of pixels to scroll the window
-		scrollExtra = 0,
 		// extra margin when expanded (between preview overlay and the next items)
 		marginExpanded = 10,
 		$window = $( window ), winsize,
@@ -257,7 +255,6 @@ var Grid = (function() {
 		// reset some values..
 		$window.on( 'debouncedresize', function() {
 			
-			scrollExtra = 0;
 			previewPos = -1;
 			// save item´s offset
 			saveItemInfo();
@@ -300,17 +297,11 @@ var Grid = (function() {
 			// item´s offset top
 			position = $item.data( 'offsetTop' );
 
-		scrollExtra = 0;
-
 		// if a preview exists and previewPos is different (different row) from item´s top then close it
 		if( typeof preview != 'undefined' ) {
 
 			// not in the same row
 			if( previewPos !== position ) {
-				// if position > previewPos then we need to take te current preview´s height in consideration when scrolling the window
-				if( position > previewPos ) {
-					scrollExtra = preview.height;
-				}
 				hidePreview();
 			}
 			// same row
@@ -341,7 +332,6 @@ var Grid = (function() {
 	function Preview( $item,$grid ) {
 		this.$item = $item;
 		this.$grid = $grid;
-		this.expandedIdx = this.$item.index();
 		this.create();
 		this.update();
 	}
@@ -350,9 +340,10 @@ var Grid = (function() {
 		create : function() {
 			// create Preview structure:
 			this.$title = $( '<h3></h3>' );
+			this.$date = $( '<time class="og-date"></time>' );
 			this.$description = $( '<p></p>' );
 			this.$href = $( '<a href="#">Visit website</a>' );
-			this.$details = $( '<div class="og-details"></div>' ).append( this.$title, this.$href,this.$description );
+			this.$details = $( '<div class="og-details"></div>' ).append( this.$title, this.$date, this.$href, this.$description );
 			this.$loading = $( '<div class="og-loading"></div>' );
 			this.$fullimage = $( '<div class="og-fullimg"></div>' ).append( this.$loading );
 			this.$closePreview = $( '<span class="og-close"></span>' );
@@ -391,11 +382,17 @@ var Grid = (function() {
 					href : $itemEl.attr( 'href' ),
 					largesrc : $itemEl.data( 'largesrc' ),
 					title : $itemEl.data( 'title' ),
+					year : $itemEl.attr( 'data-year' ),
+					season : $itemEl.attr( 'data-season' ),
 					description : $itemEl.data( 'description' )
 				};
 
 			this.$title.html( eldata.title );
+			this.$date.attr( 'datetime', eldata.year || null )
+				.text( eldata.season ? eldata.season + ' ' + eldata.year : eldata.year || '' )
+				.toggle( !!eldata.year );
 			this.$description.html( eldata.description );
+			this.$details.scrollTop( 0 );
 			this.$href.attr( 'href', eldata.href );
 
 			var self = this;
@@ -433,27 +430,21 @@ var Grid = (function() {
 		},
 		close : function() {
 
-			var self = this,
-				onEndFn = function() {
-					if( support ) {
-						$( this ).off( transEndEventName );
-					}
-					self.$item.removeClass( 'og-expanded' );
-					self.$previewEl.remove();
-				};
+			this.$previewEl.attr( 'inert', '' );
+			this.$item.removeClass( 'og-expanded' );
 
 			setTimeout( $.proxy( function() {
 
 				if( typeof this.$largeImg !== 'undefined' ) {
 					this.$largeImg.fadeOut( 'fast' );
 				}
-				this.$previewEl.css( 'height', 0 );
-				// the current expanded item (might be different from this.$item)
-				var $expandedItem = $items.eq( this.expandedIdx );
-				$expandedItem.css( 'height', $expandedItem.data( 'height' ) ).on( transEndEventName, onEndFn );
-
-				if( !support ) {
-					onEndFn.call();
+				// The preview changes height, while the thumbnail stays in place.
+				if( support && this.$previewEl.height() > 0 && settings.speed > 0 ) {
+					this.$previewEl.one( transEndEventName, function() {
+						$( this ).remove();
+					} ).css( 'height', 0 );
+				} else {
+					this.$previewEl.remove();
 				}
 
 			}, this ), 25 );
@@ -496,17 +487,8 @@ var Grid = (function() {
 
 		},
 		positionPreview : function() {
-
-			// scroll page
-			// case 1 : preview height + item height fits in window´s height
-			// case 2 : preview height + item height does not fit in window´s height and preview height is smaller than window´s height
-			// case 3 : preview height + item height does not fit in window´s height and preview height is bigger than window´s height
-			var position = this.$item.data( 'offsetTop' ),
-				previewOffsetT = this.$previewEl.offset().top - scrollExtra,
-				// scrollVal = this.height + this.$item.data( 'height' ) + marginExpanded <= winsize.height ? position : this.height < winsize.height ? previewOffsetT - ( winsize.height - this.height ) : previewOffsetT;
-                scrollVal = 2*winsize.height;
-			$body.animate( { scrollTop : scrollVal }, settings.speed );
-
+			// The preview sits below the entire grid, regardless of the number of rows.
+			$body.stop( true ).animate( { scrollTop : this.$previewEl.offset().top }, settings.speed );
 		},
 		setTransition  : function() {
 			this.$previewEl.css( 'transition', 'height ' + settings.speed + 'ms ' + settings.easing );

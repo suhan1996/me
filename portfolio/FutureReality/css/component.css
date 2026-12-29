@@ -138,6 +138,7 @@
 
 .og-details {
 	padding: 0 40px 0 20px;
+	overflow-y: auto;
 }
 
 .og-fullimg {
@@ -155,6 +156,14 @@
 	font-size: 2.4em;
 	padding: 40px 0 10px;
 	/*margin-bottom: 10px;*/
+}
+
+.og-date {
+	display: block;
+	font-size: 1em;
+	font-weight: 400;
+	letter-spacing: 0.06em;
+	color: #707070;
 }
 
 .og-details p {

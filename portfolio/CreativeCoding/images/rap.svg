@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Rhyme Master microphone</title>
+  <defs>
+    <linearGradient id="handle">
+      <stop stop-color="#151422"/>
+      <stop offset=".16" stop-color="#323041"/>
+      <stop offset=".34" stop-color="#5a596b"/>
+      <stop offset=".53" stop-color="#302e40"/>
+      <stop offset=".85" stop-color="#12121e"/>
+      <stop offset="1" stop-color="#29283b"/>
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#636378"/>
+      <stop offset=".17" stop-color="#a4a4b8"/>
+      <stop offset=".36" stop-color="#f6f6fc"/>
+      <stop offset=".65" stop-color="#bebed4"/>
+      <stop offset=".92" stop-color="#77788c"/>
+      <stop offset="1" stop-color="#474759"/>
+    </linearGradient>
+    <radialGradient id="grille" cx=".35" cy=".22" r=".78">
+      <stop stop-color="#fafaff"/>
+      <stop offset=".4" stop-color="#c5c7d6"/>
+      <stop offset=".78" stop-color="#898a9e"/>
+      <stop offset="1" stop-color="#39384f"/>
+    </radialGradient>
+    <pattern id="mesh" patternUnits="userSpaceOnUse" width="6" height="6">
+      <path fill="#17172b" d="M0 2 2 0H0zm4-2 2 2V0zM0 4v2h2zm4 2h2V4zM1 3l2-2 2 2-2 2z"/>
+    </pattern>
+  </defs>
+  <g transform="translate(123 133) rotate(43)">
+    <path fill="#161624" d="M-17 115h34l-1 19q-16 7-32 0z"/>
+    <path fill="url(#handle)" d="M-32-53h64L18 122q-18 7-36 0z"/>
+    <path fill="url(#steel)" d="M-18 119q18 6 36 0v4q-18 7-36 0z"/>
+    <rect x="-10" y="-4" width="20" height="42" rx="9" fill="#12121c" stroke="#666577"/>
+    <rect x="-6.5" width="13" height="19" rx="5" fill="url(#steel)"/>
+    <path stroke="#434155" d="M-4 9h8m-8 3h8"/>
+    <circle cy="28" r="2.5" fill="#b79aff"/>
+    <path d="M-31-37q31 8 62 0l-.5 6q-30.5 8-61 0Z" fill="#8050e2"/>
+    <path d="M-32-49q32 9 64 0v8q-32 8-64 0Z" fill="url(#steel)"/>
+    <circle cy="-89" r="51" fill="url(#grille)"/>
+    <circle cy="-89" r="50" fill="url(#mesh)" opacity=".84"/>
+    <path fill="#1e1e32" d="M-51-92q51 9 102 0v10q-51 9-102 0z"/>
+    <path fill="url(#steel)" d="M-52-94q52 9 104 0v9q-52 9-104 0z"/>
+    <path fill="none" stroke="#fff" stroke-opacity=".75" d="M-51-93q51 9 102 0"/>
+  </g>
+</svg>

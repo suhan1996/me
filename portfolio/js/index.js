@@ -1,481 +1,381 @@
-var time = 0;
+// One sketch for the whole menu. The links remain usable without JavaScript.
+(() => {
+    const stage = document.getElementById('sketch');
+    const nav = document.querySelector('nav');
+    const tiles = Array.from(nav.querySelectorAll('a'), link => {
+        const image = link.querySelector('img');
+        return { link, image, label: image.alt, scale: Number(image.style.getPropertyValue('--scale')) || 1 };
+    });
+    if (!window.p5) return;
 
-(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){
-    module.exports = function(object, eventType, callback){
-        var timer;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const greeting = Math.random() < .5 ? 'Welcome!' : '欢迎 huān yíng！';
+    const mask = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const font = 'bold 192px Arial, sans-serif';
 
-        object.addEventListener(eventType, function(event) {
-            clearTimeout(timer);
-            timer = setTimeout(function(){
-                callback(event);
-            }, 500);
-        }, false);
-    };
+    function sampleText(label) {
+        mask.font = font;
+        const metrics = mask.measureText(label);
+        const width = mask.canvas.width = Math.ceil(metrics.width) + 48;
+        const height = mask.canvas.height = 272;
+        const baseline = (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+        mask.font = font;
+        mask.fillText(label, 24, baseline);
+        const pixels = mask.getImageData(0, 0, width, height).data;
+        const points = [];
+        const step = 2 * Math.max(2, Math.round(Math.sqrt(width / 96)));
 
-},{}],2:[function(require,module,exports){
-    var Vector2 = require('./vector2');
+        for (let y = step / 2; y < height; y += step) {
+            for (let x = step / 2; x < width; x += step) {
+                if (pixels[(y * width + x) * 4 + 3] < 100) continue;
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 100 + Math.random() * 360;
+                points.push({
+                    x, y, dx: Math.cos(angle) * distance, dy: Math.sin(angle) * distance,
+                    radius: step * (.28 + Math.random() * .4),
+                    color: 'hsl(' + (Math.random() * 360) + ', 72%, 68%)'
+                });
+            }
+        }
+        return { width, height, baseline, points };
+    }
 
-    var exports = {
-        friction: function(vector, value) {
-            var force = vector.clone();
-            force.multScalar(-1);
-            force.normalize();
-            force.multScalar(value);
-            return force;
-        },
-        drag: function(vector, value) {
-            var force = vector.clone();
-            force.multScalar(-1);
-            force.normalize();
-            force.multScalar(vector.length() * value);
-            return force;
-        },
-        hook: function(v_velocity, v_anchor, k) {
-            var force = v_velocity.clone().sub(v_anchor);
-            var distance = force.length();
-            if (distance > 0) {
-                force.normalize();
-                force.multScalar(-1 * k * distance);
-                return force;
+    new p5(p => {
+        let active = null;
+        let pointer = null;
+        let message = null;
+        let labelX, labelY, labelWidth, labelHeight;
+        let spacing;
+        const waves = [];
+
+        function show(label) {
+            message = { label, ...sampleText(label), start: p.millis() };
+            p.loop();
+        }
+
+        function activate(tile, speak) {
+            if (active === tile) return;
+            active = tile;
+            show(tile.label);
+            if (speak && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+                const name = tile.label.split(' · ')[0];
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(name));
+            }
+        }
+
+        function leave(tile) {
+            if (active !== tile) return;
+            active = null;
+            message = null;
+            p.loop();
+        }
+
+        function layout() {
+            const w = stage.clientWidth;
+            const h = stage.clientHeight;
+            if (!w || !h) return;
+            spacing = p.constrain(Math.min(w, h) / 100, 6, 11);
+            waves.length = 0;
+            pointer = null;
+            // Limit backing-store size on large HiDPI screens.
+            const density = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(9000000 / (w * h)));
+            if (p.pixelDensity() !== density) p.pixelDensity(density);
+            if (p.width !== w || p.height !== h) p.resizeCanvas(w, h, true);
+
+            for (const tile of tiles) {
+                const box = tile.link.getBoundingClientRect();
+                tile.x = box.left + box.width / 2;
+                tile.y = box.top + box.height / 2;
+                tile.size = Math.min(box.width, box.height);
+                tile.rim = null;
+            }
+
+            // Keep the particles in the gap between rows, clear of the logos.
+            const bounds = nav.getBoundingClientRect();
+            const rows = [...new Set(tiles.map(tile => Math.round(tile.y)))];
+            const middle = Math.floor(rows.length / 2);
+            labelX = bounds.left + bounds.width / 2;
+            labelWidth = bounds.width * .84;
+            if (rows.length === 1) {
+                labelY = bounds.top + bounds.height * .89;
+                labelHeight = bounds.height * .12;
             } else {
-                return new Vector2();
+                labelY = (rows[middle - 1] + rows[middle]) / 2;
+                labelHeight = (rows[middle] - rows[middle - 1] - tiles[0].size) * .78;
             }
+            p.loop();
         }
-    };
 
-    module.exports = exports;
-
-},{"./vector2":6}],3:[function(require,module,exports){
-    var Util = require('./util');
-    var Vector2 = require('./vector2');
-    var Force = require('./force');
-    var Mover = require('./mover');
-    var debounce = require('./debounce');
-
-    var body_width  = document.body.clientWidth * 2;
-    var body_height = document.body.clientHeight * 2;
-    var canvas = document.getElementById('canvas');
-    var ctx = canvas.getContext('2d');
-    var fps = 60;
-    var last_time_render = Date.now();
-
-    var movers = [];
-
-    var ft_canvas = document.createElement('canvas');
-    var ft_ctx = ft_canvas.getContext('2d');
-    var ft_str = '';
-    var text_coord_array = [];
-
-    var init = function() {
-        renderloop();
-        setEvent();
-        resizeCanvas();
-        text_coord_array = getTextCoord();
-        intMover();
-        debounce(window, 'resize', function(event){
-            resizeCanvas();
-        });
-    };
-
-    var intMover = function() {
-        var movers_num = 3000;
-        var max = text_coord_array.length - 1;
-
-        for (var i = 0; i < movers_num; i++) {
-            var mover = new Mover();
-            var radian = Util.getRadian(Util.getRandomInt(0, 360));
-            var position = new Vector2(body_width / 2, body_height / 2);
-            var anchor = null;
-            var force = null;
-            var scalar = 0;
-            var size = 0;
-            var rad = Util.getRadian(Util.getRandomInt(0, 360));
-            var index = Util.getRandomInt(0, max);
-
-            size = body_width / 2000;
-            scalar = Util.getRandomInt(body_width / 10, body_width / 2)/1.8;
-            force = new Vector2(Math.cos(radian) * scalar*2/4, Math.sin(radian) * scalar*2/4);
-            anchor = text_coord_array[index];
-            mover.init(position, anchor, size);
-            mover.applyForce(force);
-            movers[i] = mover;
+        function track(event) {
+            if (reduced.matches || (event.pointerType === 'touch' && !event.isPrimary)) return;
+            const x = event.clientX, y = event.clientY;
+            const now = p.millis();
+            const press = event.type === 'pointerdown';
+            const last = waves[waves.length - 1];
+            // Space out the wake by distance so slow movement stays delicate.
+            if (press || !pointer || !last || Math.hypot(x - last.x, y - last.y) >= 3 * spacing) {
+                waves.push({ x, y, start: now, press, duration: press ? 1350 : 830 });
+                if (waves.length > 12) waves.shift();
+            }
+            pointer = { x, y };
+            p.loop();
         }
-    };
 
-    var getTextCoord = function() {
-        var array = [];
-        var image_data = null;
+        function endStroke() {
+            pointer = null;
+            p.loop();
+        }
 
-        ft_ctx.beginPath();
-        ft_ctx.fillStyle = '#333333';
-        ft_ctx.font = 1.6*body_width / ft_str.length + 'px Arial';
-        ft_ctx.textAlign = 'center';
-        ft_ctx.textBaseline = 'middle';
-        ft_ctx.fillText(ft_str, body_width / 2, body_height / 2);
-        image_data = ft_ctx.getImageData(0, 0, body_width, body_height).data;
+        p.setup = () => {
+            p.createCanvas(1, 1);
+            p.noStroke();
+            layout();
+            const observer = new ResizeObserver(layout);
+            observer.observe(stage);
+            observer.observe(nav);
+            window.addEventListener('resize', layout);
+            reduced.addEventListener('change', () => {
+                waves.length = 0;
+                message = null;
+                endStroke();
+            });
+            nav.addEventListener('pointerdown', track);
+            nav.addEventListener('pointermove', track);
+            nav.addEventListener('pointerleave', endStroke);
+            nav.addEventListener('pointercancel', endStroke);
+            nav.addEventListener('pointerup', event => {
+                if (event.pointerType === 'touch') endStroke();
+            });
+            for (const tile of tiles) {
+                tile.link.addEventListener('pointerenter', event => {
+                    if (event.pointerType !== 'touch') activate(tile, true);
+                });
+                tile.link.addEventListener('pointerleave', () => leave(tile));
+                tile.link.addEventListener('pointerdown', event => {
+                    if (event.pointerType === 'touch') activate(tile, false);
+                });
+                tile.link.addEventListener('pointercancel', () => leave(tile));
+                tile.link.addEventListener('focus', () => {
+                    if (tile.link.matches(':focus-visible')) activate(tile, false);
+                });
+                tile.link.addEventListener('blur', () => leave(tile));
+            }
+            if (!reduced.matches) show(greeting);
+        };
 
-        for (var y = 0; y < body_height; y++) {
-            for (var x = 0; x < body_width; x++) {
-                var index = (y * body_width + x) * 4;
-                var r = image_data[index];
-                var g = image_data[index + 1];
-                var b = image_data[index + 2];
-                var a = image_data[index + 3];
-
-                if (a > 0) {
-                    array.push(new Vector2(x, y));
+        // Displace one shared lattice so overlapping ripples bend the same dots.
+        function drawRipples(now) {
+            let left = p.width, top = p.height, right = 0, bottom = 0;
+            for (let i = waves.length - 1; i >= 0; i--) {
+                const wave = waves[i];
+                const age = (now - wave.start) / wave.duration;
+                if (age >= 1) {
+                    waves.splice(i, 1);
+                    continue;
+                }
+                wave.radius = spacing * (2 + (wave.press ? 34 : 15) * age);
+                wave.strength = (wave.press ? 1.5 : .85) * (1 - age);
+                const reach = wave.radius + 9 * spacing;
+                left = Math.min(left, wave.x - reach);
+                right = Math.max(right, wave.x + reach);
+                top = Math.min(top, wave.y - reach);
+                bottom = Math.max(bottom, wave.y + reach);
+            }
+            const ctx = p.drawingContext;
+            const x0 = Math.max(0, Math.floor(left / spacing)) * spacing;
+            const y0 = Math.max(0, Math.floor(top / spacing)) * spacing;
+            ctx.save();
+            ctx.fillStyle = '#d9eaff';
+            for (let y = y0; y < Math.min(p.height, bottom); y += spacing) {
+                for (let x = x0; x < Math.min(p.width, right); x += spacing) {
+                    let lift = 0, light = 0;
+                    for (const wave of waves) {
+                        const dx = x - wave.x, dy = (y - wave.y) * 1.22;
+                        const phase = (Math.sqrt(dx * dx + dy * dy) - wave.radius) / spacing;
+                        if (Math.abs(phase) > 9) continue;
+                        const amplitude = wave.strength * Math.exp(-phase * phase / 24);
+                        const height = amplitude * Math.cos(phase * .85);
+                        lift += height;
+                        light = Math.max(light, .55 * amplitude + .45 * height);
+                    }
+                    if (light < .05) continue;
+                    ctx.globalAlpha = Math.min(.94, light);
+                    ctx.beginPath();
+                    ctx.arc(x, y - spacing * 1.35 * Math.tanh(lift),
+                        spacing * (.09 + .12 * Math.min(light, 1)), 0, p.TWO_PI);
+                    ctx.fill();
                 }
             }
+            ctx.restore();
         }
-        return array;
-    };
 
-    var updateMover = function() {
-        for (var i = 0; i < movers.length; i++) {
-            var mover = movers[i];
-            var collision = false;
-
-            mover.hook();
-            mover.applyDragForce();
-            mover.updateVelocity();
-            mover.updatePosition();
-            mover.draw(ctx);
+        // The dots share one continuous spectrum as they settle into the letterforms.
+        function spectrum(ctx, width, height, tilt) {
+            const shift = width * tilt * .12;
+            const gradient = ctx.createLinearGradient(24 + shift, height * .12,
+                width - 24 + shift, height * .88);
+            for (const [stop, color] of [
+                [0, '#83f5ed'], [.18, '#84bcff'], [.34, '#b6a0ff'], [.5, '#ffafdc'],
+                [.63, '#ffdaaf'], [.78, '#acf4e7'], [1, '#85a7ff']
+            ]) gradient.addColorStop(stop, color);
+            return gradient;
         }
-    };
 
-    var render = function() {
-        ctx.clearRect(0, 0, body_width, body_height);
-        ctx.globalCompositeOperation = 'lighter';
-        updateMover();
-    };
-
-    var renderloop = function() {
-        var now = Date.now();
-        requestAnimationFrame(renderloop);
-
-
-        if (now - last_time_render > 1000 / fps) {
-            render();
-            last_time_render = Date.now();
-        }
-    };
-
-    var resizeCanvas = function() {
-        body_width  = document.body.clientWidth * 2;
-        body_height = document.body.clientHeight * 2;
-
-        canvas.width = body_width;
-        canvas.height = body_height;
-        canvas.style.width = body_width / 2 + 'px';
-        canvas.style.height = body_height / 2 + 'px';
-        ft_canvas.width = body_width;
-        ft_canvas.height = body_height;
-    };
-
-    var setEvent = function () {
-        var eventTouchStart = function(x, y) {
-        };
-
-        var eventTouchMove = function(x, y) {
-        };
-
-        var eventTouchEnd = function(x, y) {
-        };
-
-        canvas.addEventListener('contextmenu', function (event) {
-            event.preventDefault();
-        });
-
-        canvas.addEventListener('selectstart', function (event) {
-            event.preventDefault();
-        });
-
-        canvas.addEventListener('mousedown', function (event) {
-            event.preventDefault();
-            eventTouchStart(event.clientX, event.clientY);
-        });
-
-        canvas.addEventListener('mousemove', function (event) {
-            event.preventDefault();
-
-            eventTouchMove(event.clientX, event.clientY);
-        });
-
-        canvas.addEventListener('mouseup', function (event) {
-            event.preventDefault();
-            eventTouchEnd();
-        });
-
-        canvas.addEventListener('touchstart', function (event) {
-            event.preventDefault();
-            eventTouchStart(event.touches[0].clientX, event.touches[0].clientY);
-        });
-
-        canvas.addEventListener('touchmove', function (event) {
-            event.preventDefault();
-            eventTouchMove(event.touches[0].clientX, event.touches[0].clientY);
-        });
-
-        canvas.addEventListener('touchend', function (event) {
-            event.preventDefault();
-            eventTouchEnd();
-        });
-    };
-
-    setInterval(function(){
-
-        if(choice!=ft_str){
-            ft_str = choice;
-          if(choice!="out"){
-            init();
-            time = 0;
-          }else {
-            time=0.9
-          }
-        }
-        time+=0.025;
-
-    },100);
-
-},{"./debounce":1,"./force":2,"./mover":4,"./util":5,"./vector2":6}],4:[function(require,module,exports){
-    var Util = require('./util');
-    var Vector2 = require('./vector2');
-    var Force = require('./force');
-
-    var exports = function(){
-        var Mover = function() {
-            this.position = new Vector2();
-            this.velocity = new Vector2();
-            this.acceleration = new Vector2();
-            this.anchor = new Vector2();
-            this.radius = 0;
-            this.mass = 0;
-            this.direction = 0;
-            this.k = 0.1;
-            this.r = Util.getRandomInt(0, 200);
-            this.g = Util.getRandomInt(0, 200);
-            this.b = Util.getRandomInt(0, 200);
-        };
-
-        Mover.prototype = {
-            init: function(position, anchor, size) {
-                this.radius = Util.getRandomInt(size, size * 10);
-                this.mass = this.radius / 10;
-                this.position = position.clone();
-                this.velocity = position.clone();
-                this.anchor = anchor.clone();
-            },
-            updatePosition: function() {
-                this.position.copy(this.velocity);
-            },
-            updateVelocity: function() {
-                this.velocity.add(this.acceleration);
-                if (this.velocity.distanceTo(this.position) >= 1) {
-                    this.direct(this.velocity);
-                }
-            },
-            applyForce: function(vector) {
-                this.acceleration.add(vector);
-            },
-            applyFriction: function() {
-                var friction = Force.friction(this.acceleration, 0.1);
-                this.applyForce(friction);
-            },
-            applyDragForce: function() {
-                var drag = Force.drag(this.acceleration, 0.4);
-                this.applyForce(drag);
-            },
-            hook: function() {
-                var force = Force.hook(this.velocity, this.anchor, this.k);
-                this.applyForce(force);
-            },
-            rebound: function(vector) {
-                var dot = this.acceleration.clone().dot(vector);
-                this.acceleration.sub(vector.multScalar(2 * dot));
-                this.acceleration.multScalar(0.8);
-            },
-            direct: function(vector) {
-                var v = vector.clone().sub(this.position);
-                this.direction = Math.atan2(v.y, v.x);
-            },
-            draw: function(context, mode) {
-                var resize = Math.floor(this.acceleration.length() / 5);
-                context.fillStyle = 'rgba(' + this.r + ',' + this.g + ',' + this.b + ','+(time-Math.pow(time, 4)).toString()+')';
-                context.beginPath();
-                context.arc(this.position.x, this.position.y, this.radius + resize, 0, Math.PI / 180, true);
-                context.fill();
+        function drawMessage(now) {
+            const { width, height, label, baseline, points, start } = message;
+            const age = (now - start) / 1000;
+            if (!active && age >= 3.6) {
+                message = null;
+                return;
             }
-        };
-
-        return Mover;
-    };
-
-    module.exports = exports();
-
-},{"./force":2,"./util":5,"./vector2":6}],5:[function(require,module,exports){
-    var exports = {
-        getRandomInt: function(min, max){
-            return Math.floor(Math.random() * (max - min)) + min;
-        },
-        getDegree: function(radian) {
-            return radian / Math.PI * 180;
-        },
-        getRadian: function(degrees) {
-            return degrees * Math.PI / 180;
-        },
-        getSpherical: function(rad1, rad2, r) {
-            var x = Math.cos(rad1) * Math.cos(rad2) * r;
-            var z = Math.cos(rad1) * Math.sin(rad2) * r;
-            var y = Math.sin(rad1) * r;
-            return [x, y, z];
-        }
-    };
-
-    module.exports = exports;
-
-},{}],6:[function(require,module,exports){
-//
-// このVector2クラスは、three.jsのTHREE.Vector2クラスの計算式の一部を利用しています。
-// https://github.com/mrdoob/three.js/blob/master/src/math/Vector2.js#L367
-//
-
-    var exports = function(){
-        var Vector2 = function(x, y) {
-            this.x = x || 0;
-            this.y = y || 0;
-        };
-
-        Vector2.prototype = {
-            set: function (x, y) {
-                this.x = x;
-                this.y = y;
-                return this;
-            },
-            copy: function (v) {
-                this.x = v.x;
-                this.y = v.y;
-                return this;
-            },
-            add: function (v) {
-                this.x += v.x;
-                this.y += v.y;
-                return this;
-            },
-            addScalar: function (s) {
-                this.x += s;
-                this.y += s;
-                return this;
-            },
-            sub: function (v) {
-                this.x -= v.x;
-                this.y -= v.y;
-                return this;
-            },
-            subScalar: function (s) {
-                this.x -= s;
-                this.y -= s;
-                return this;
-            },
-            mult: function (v) {
-                this.x *= v.x;
-                this.y *= v.y;
-                return this;
-            },
-            multScalar: function (s) {
-                this.x *= s;
-                this.y *= s;
-                return this;
-            },
-            div: function (v) {
-                this.x /= v.x;
-                this.y /= v.y;
-                return this;
-            },
-            divScalar: function (s) {
-                this.x /= s;
-                this.y /= s;
-                return this;
-            },
-            min: function (v) {
-                if ( this.x < v.x ) this.x = v.x;
-                if ( this.y < v.y ) this.y = v.y;
-                return this;
-            },
-            max: function (v) {
-                if ( this.x > v.x ) this.x = v.x;
-                if ( this.y > v.y ) this.y = v.y;
-                return this;
-            },
-            clamp: function (v_min, v_max) {
-                if ( this.x < v_min.x ) {
-                    this.x = v_min.x;
-                } else if ( this.x > v_max.x ) {
-                    this.x = v_max.x;
+            const scale = Math.min(labelWidth / width, labelHeight / 220);
+            // Fuse as the particles land, before they start to drift apart again.
+            const merge = reduced.matches ? 1 : p.constrain((age - .68) / .2, 0, 1);
+            const fade = active ? 1 : Math.min(1, (3.6 - age) * 1.5);
+            const tilt = active && pointer ? p.constrain((pointer.x - active.x) / active.size, -.5, .5) : 0;
+            const ctx = p.drawingContext;
+            ctx.save();
+            ctx.translate(labelX - width * scale / 2, labelY - height * scale / 2);
+            ctx.scale(scale, scale);
+            const color = spectrum(ctx, width, height, tilt);
+            if (merge < 1) {
+                const scatter = Math.exp(-5 * age) * Math.cos(7 * age) * (1 - merge) ** 2;
+                ctx.globalCompositeOperation = merge ? 'source-over' : 'lighter';
+                for (const dot of points) {
+                    // Close the gaps from left to right, following the light.
+                    const t = p.constrain(merge * 2 - dot.x / width, 0, 1);
+                    if (t === 1) continue;
+                    const radius = Math.max(.45 / scale, dot.radius * (1 + .15 * t));
+                    ctx.beginPath();
+                    ctx.arc(dot.x + dot.dx * scatter, dot.y + dot.dy * scatter,
+                        radius, 0, p.TWO_PI);
+                    ctx.fillStyle = dot.color;
+                    ctx.globalAlpha = .83 * Math.min(1, age * 4) * (1 - t);
+                    ctx.fill();
+                    if (t > 0) {
+                        ctx.fillStyle = color;
+                        ctx.globalAlpha = 4 * t * (1 - t);
+                        ctx.fill();
+                    }
                 }
-                if ( this.y < v_min.y ) {
-                    this.y = v_min.y;
-                } else if ( this.y > v_max.y ) {
-                    this.y = v_max.y;
-                }
-                return this;
-            },
-            floor: function () {
-                this.x = Math.floor( this.x );
-                this.y = Math.floor( this.y );
-                return this;
-            },
-            ceil: function () {
-                this.x = Math.ceil( this.x );
-                this.y = Math.ceil( this.y );
-                return this;
-            },
-            round: function () {
-                this.x = Math.round( this.x );
-                this.y = Math.round( this.y );
-                return this;
-            },
-            roundToZero: function () {
-                this.x = ( this.x < 0 ) ? Math.ceil( this.x ) : Math.floor( this.x );
-                this.y = ( this.y < 0 ) ? Math.ceil( this.y ) : Math.floor( this.y );
-                return this;
-            },
-            negate: function () {
-                this.x = - this.x;
-                this.y = - this.y;
-                return this;
-            },
-            dot: function (v) {
-                return this.x * v.x + this.y * v.y;
-            },
-            lengthSq: function () {
-                return this.x * this.x + this.y * this.y;
-            },
-            length: function () {
-                return Math.sqrt(this.lengthSq());
-            },
-            normalize: function () {
-                return this.divScalar(this.length());
-            },
-            distanceTo: function (v) {
-                var dx = this.x - v.x;
-                var dy = this.y - v.y;
-                return Math.sqrt(dx * dx + dy * dy);
-            },
-            setLength: function (l) {
-                var oldLength = this.length();
-                if ( oldLength !== 0 && l !== oldLength ) {
-                    this.multScalar(l / oldLength);
-                }
-                return this;
-            },
-            clone: function () {
-                return new Vector2(this.x, this.y);
             }
+            if (merge > 0) {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.font = font;
+                ctx.globalAlpha = fade;
+                if (merge < 1) {
+                    // Reveal the finished type just behind the particles.
+                    const edge = width * merge * 2;
+                    ctx.beginPath();
+                    ctx.rect(0, 0, Math.max(0, edge - width * .52), height);
+                    ctx.clip();
+                }
+                ctx.fillStyle = color;
+                ctx.fillText(label, 24, baseline);
+                const sheen = ctx.createLinearGradient(0, 40, 0, height - 40);
+                sheen.addColorStop(0, 'rgba(255,255,255,.36)');
+                sheen.addColorStop(.42, 'rgba(255,255,255,0)');
+                sheen.addColorStop(.82, 'rgba(28,19,104,.17)');
+                sheen.addColorStop(1, 'rgba(255,255,255,.22)');
+                ctx.fillStyle = sheen;
+                ctx.fillText(label, 24, baseline);
+                if (!reduced.matches && age < 2.5) {
+                    const sweep = p.constrain((age - 1.18) / 1.32, 0, 1);
+                    const center = width * (-.25 + 1.5 * sweep);
+                    const span = width * .16;
+                    const shine = ctx.createLinearGradient(center - span, height / 2 - span * .34,
+                        center + span, height / 2 + span * .34);
+                    shine.addColorStop(0, 'transparent');
+                    shine.addColorStop(.48, 'rgba(255,255,255,.45)');
+                    shine.addColorStop(.63, 'rgba(245,255,255,.16)');
+                    shine.addColorStop(1, 'transparent');
+                    ctx.fillStyle = shine;
+                    ctx.fillText(label, 24, baseline);
+                }
+            }
+            ctx.restore();
         }
 
-        return Vector2;
-    };
+        // Intersect offset copies, then subtract that interior from the original.
+        // An inset edge leaves the fine gaps in each mark open.
+        function makeRim(tile, width, height) {
+            const radius = p.constrain(tile.size * .012, 1.4, 4);
+            const rim = document.createElement('canvas').getContext('2d');
+            // Supersample the thin outline so it still curves smoothly after tilting.
+            const density = Math.min(2 * p.pixelDensity(), 2048 / Math.max(width, height));
+            rim.canvas.width = Math.ceil(width * density);
+            rim.canvas.height = Math.ceil(height * density);
+            rim.scale(rim.canvas.width / width, rim.canvas.height / height);
+            rim.drawImage(tile.image, 0, 0, width, height);
+            rim.globalCompositeOperation = 'destination-in';
+            for (let i = 0; i < 12; i++) {
+                const angle = i * p.TWO_PI / 12;
+                rim.drawImage(tile.image, radius * Math.cos(angle),
+                    radius * Math.sin(angle), width, height);
+            }
+            rim.globalCompositeOperation = 'source-out';
+            rim.drawImage(tile.image, 0, 0, width, height);
+            rim.globalCompositeOperation = 'source-atop';
+            return { rim, width, height, radius };
+        }
 
-    module.exports = exports();
+        function drawRim(tile, w, h, dx, dy, now) {
+            if (!tile.rim) tile.rim = makeRim(tile, w, h);
+            const { rim, width, height, radius } = tile.rim;
+            // Light glides in once, then tracks the tilt of the logo.
+            const entry = reduced.matches || !message ? 0 : Math.max(0, 1 - (now - message.start) / 950);
+            const center = width * (.5 + dx * .72 + dy * .28 - .6 * entry ** 2);
+            const light = rim.createLinearGradient(center - width * .56, height * .26,
+                center + width * .56, height * .74);
+            for (const [position, color] of [
+                [0, '#edfdff'], [.18, '#83dafa'], [.34, '#a5acff'], [.47, '#ffe5fa'],
+                [.51, '#ffffff'], [.56, '#f5fdff'], [.74, '#92dfff'], [.9, '#b2a6ff'], [1, '#fff2fa']
+            ]) light.addColorStop(position, color);
+            rim.fillStyle = light;
+            rim.fillRect(0, 0, width, height);
 
-},{}]},{},[3])
+            const ctx = p.drawingContext;
+            ctx.globalAlpha = 1;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.shadowColor = 'rgba(148, 195, 255, .75)';
+            ctx.shadowBlur = radius * 4 * p.pixelDensity();
+            ctx.drawImage(rim.canvas, -width / 2, -height / 2, width, height);
+        }
+
+        function drawLogo(tile, now) {
+            const { image, size, x, y } = tile;
+            const selected = active === tile;
+            const scale = size * tile.scale / Math.max(image.naturalWidth, image.naturalHeight);
+            const w = image.naturalWidth * scale;
+            const h = image.naturalHeight * scale;
+            const tilt = selected && !reduced.matches && pointer;
+            const dx = tilt ? p.constrain((pointer.x - x) / size, -.5, .5) : 0;
+            const dy = tilt ? p.constrain((pointer.y - y) / size, -.5, .5) : 0;
+            p.push();
+            p.translate(x, y);
+            if (selected && !reduced.matches) {
+                p.scale(1.035);
+                p.applyMatrix(1, dy * .07, dx * .07, 1, dx * size * .06, dy * size * .06);
+            }
+            p.drawingContext.globalAlpha = selected ? .85 : .5;
+            p.drawingContext.drawImage(image, -w / 2, -h / 2, w, h);
+            if (selected) drawRim(tile, w, h, dx, dy, now);
+            p.pop();
+        }
+
+        p.draw = () => {
+            const now = p.millis();
+            p.background(0);
+            if (waves.length) drawRipples(now);
+            if (message) drawMessage(now);
+            if (tiles.every(tile => tile.image.naturalWidth)) {
+                for (const tile of tiles) drawLogo(tile, now);
+                stage.classList.add('ready');
+            }
+            const animatingText = message && !reduced.matches && (!active || now - message.start < 2500);
+            if (!animatingText && !waves.length) p.noLoop();
+        };
+    }, stage);
+})();

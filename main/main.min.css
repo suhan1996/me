@@ -482,6 +482,17 @@ h1, h2, h3, h4, h5, h6 {
     padding-left: .18em
 }
 
+.p-index-header__education a {
+    cursor: pointer;
+    font-weight: inherit
+}
+
+.p-index-header__education a:hover,
+.p-index-header__education a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .2em
+}
+
 @media all and (min-width: 569px) {
     .p-index-header__education {
         font-size: 16px;

@@ -990,4 +990,69 @@ button:focus {
   }
 }
 
+.content__item--verse {
+  padding-inline: 5%;
+}
+
+.content__item--verse p {
+  width: auto;
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+.content__item--verse audio {
+  display: block;
+  width: 100%;
+  max-width: 23rem;
+  margin: 0 auto 2rem;
+}
+
+.poem-performance {
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  grid-template-columns: minmax(0, 21rem);
+  gap: 1.75rem;
+}
+
+.poem-performance video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #111;
+}
+
+.poem-performance p:first-child { margin-top: 0; }
+.poem-performance p:last-child { margin-bottom: 0; }
+
+@media (min-width: 820px) {
+  .poem-performance {
+    grid-template-columns: minmax(0, 21rem) max-content;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+}
+
 /*# sourceMappingURL=style1.css.map */
+
+.content__item--song {
+  overflow: clip;
+}
+
+.content__item--song video {
+  max-width: 36vh;
+  justify-self: center;
+}
+
+@media (max-width: 959px) {
+  .content__item--song .poem-performance {
+    grid-template-columns: minmax(0, 21rem);
+  }
+}
+
+@media (min-width: 960px) {
+  .content__item--song video {
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+  }
+}

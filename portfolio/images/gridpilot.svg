@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="606" height="700" viewBox="-303 -350 606 700" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">GridPilot</title>
+  <desc id="logo-description">The capacitor F mark, with a thin center band and exact rotational symmetry, in white on a transparent background.</desc>
+  <defs>
+    <path id="hexagon" d="M0 -350 L303 -175 L303 175 L0 350 L-303 175 L-303 -175 Z"/>
+    <path id="capacitor-half" d="M196.407114 -500 L289.928436 -500 L31.956876 -53 L130.587232 -53 L102.885588 -5 L-97.114412 -5 L-69.412768 -53 L-61.564445 -53 Z"/>
+    <mask id="mark" maskUnits="userSpaceOnUse" x="-303" y="-350" width="606" height="700" style="mask-type:luminance">
+      <use href="#hexagon" fill="#ffffff"/>
+      <use href="#capacitor-half" fill="#000000"/>
+      <use href="#capacitor-half" fill="#000000" transform="rotate(180)"/>
+    </mask>
+  </defs>
+  <use href="#hexagon" fill="#ffffff" mask="url(#mark)"/>
+</svg>

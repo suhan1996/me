@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="714" viewBox="0 0 512 476">
+  <title>押韵大师 · Rhymes for 爱</title>
+  <defs>
+    <rect id="key" width="48" height="40" rx="8" fill="white" stroke="#dedde5"/>
+    <g id="keys">
+      <use href="#key"/>
+      <use href="#key" x="76"/>
+      <use href="#key" x="152"/>
+      <use href="#key" x="228"/>
+      <use href="#key" x="304"/>
+      <use href="#key" x="380"/>
+    </g>
+    <rect id="phrase" width="92" height="40" rx="8" fill="white" stroke="#dedde5"/>
+    <g id="row">
+      <use href="#phrase"/>
+      <use href="#phrase" x="112"/>
+      <use href="#phrase" x="224"/>
+      <use href="#phrase" x="336"/>
+    </g>
+    <g id="close" fill="none" stroke="currentColor" stroke-linecap="round">
+      <circle r="6"/>
+      <path d="m-2-2 4 4m-4 0 4-4"/>
+    </g>
+  </defs>
+  <rect width="512" height="476" fill="#f7f7fb"/>
+  <g transform="translate(42 24)" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" fill="#262433" text-anchor="middle">
+    <rect width="428" height="44" rx="10" fill="white" stroke="#7040d4" stroke-width="1.5"/>
+    <g fill="none" stroke="#262433" stroke-width="1.7" stroke-linecap="round">
+      <circle cx="21" cy="21" r="6"/>
+      <path d="m25.5 25.5 5 5"/>
+    </g>
+    <text x="47" y="28" font-size="18">爱</text>
+    <use href="#keys" y="66"/>
+    <use href="#keys" y="120"/>
+    <use href="#keys" y="174"/>
+    <text y="92" x="24 100 176 252 328 404">在代赛外态块</text>
+    <text y="146" x="24 100 176 252 328 404">再快坏败带怪</text>
+    <text y="200" x="24 100 176 252 328 404">害太概待碍袋</text>
+    <g font-size="15">
+      <text x="16" y="254">月光</text>
+      <use href="#close" x="61" y="249"/>
+      <text x="103" y="254">春天</text>
+      <use href="#close" x="148" y="249"/>
+      <text x="183" y="254" fill="#6334c4">爱</text>
+      <use href="#close" x="220" y="249" color="#6334c4"/>
+      <path d="M0 269h428" stroke="#e3e1ea"/>
+      <path d="M174 269h54" stroke="#6334c4" stroke-width="2"/>
+    </g>
+    <use href="#row" y="288"/>
+    <use href="#row" y="338"/>
+    <use href="#row" y="388"/>
+    <text x="46" y="314">自由自在</text>
+    <text x="158" y="314">迫不及待</text>
+    <text x="270" y="314">喜出望外</text>
+    <text x="382" y="314">大惊小怪</text>
+    <text x="46" y="364">实实在在</text>
+    <text x="158" y="364">汹涌澎湃</text>
+    <text x="270" y="364">黄金时代</text>
+    <text x="382" y="364">无处不在</text>
+    <text x="46" y="414">来龙去脉</text>
+    <text x="158" y="414">痛痛快快</text>
+    <text x="270" y="414">千姿百态</text>
+    <text x="382" y="414">风吹日晒</text>
+  </g>
+</svg>

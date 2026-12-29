@@ -169,6 +169,9 @@
 	function hideContent() {
 		var gridItem = gridItems[current], contentItem = contentItems[current];
 
+		var media = contentItem.querySelector('audio, video');
+		if (media) media.pause();
+
 		classie.remove(contentItem, 'content__item--show');
 		classie.remove(contentItemsContainer, 'content--show');
 		classie.remove(closeCtrl, 'close-button--show');
