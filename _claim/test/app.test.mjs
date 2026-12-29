@@ -5,7 +5,8 @@ import { neonAuth } from '../src/neon-auth.mjs';
 import { previewEnv } from './dev-env.mjs';
 
 const origin = 'https://claim.nyu.sh';
-const claim = { action: 'claim', name: 'river', email: 'ab123@nyu.edu', target: 'https://example.org/work' };
+const details = { name: 'river', email: 'ab123@nyu.edu', target: 'https://example.org/work' };
+const claim = { ...details, action: 'claim' };
 const site = 'https://river.nyu.sh/';
 
 function client(provider) {
@@ -19,12 +20,53 @@ function client(provider) {
   async function withCode(data) {
     const response = await request('/api/send', data);
     assert.equal(response.status, 200);
-    const { demoCode } = await response.json();
+    const { demoCode, action = data.action } = await response.json();
     assert.match(demoCode, /^\d{6}$/);
-    return { ...data, code: demoCode };
+    return { ...data, action, code: demoCode };
   }
-  return { request, withCode };
+  return { request, withCode, db: env.DB };
 }
+
+test('the same form claims a free name and updates it only for its verified owner', async () => {
+  const { request, withCode } = client();
+  const first = await withCode(details);
+  assert.equal(first.action, 'claim');
+  assert.equal((await request('/api/confirm', first)).status, 200);
+
+  const edit = { ...details, target: 'https://example.org/new' };
+  const other = await withCode({ ...edit, email: 'other@nyu.edu' });
+  assert.equal(other.action, 'update');
+  assert.equal((await request('/api/confirm', other)).status, 403);
+  assert.equal((await request(site)).headers.get('Location'), details.target);
+
+  const owner = await withCode({ ...edit, email: 'AB123@nyu.edu' });
+  assert.equal(owner.action, 'update');
+  assert.equal((await request('/api/confirm', owner)).status, 200);
+  const second = await withCode({ ...details, name: 'mountain' });
+  assert.equal(second.action, 'claim');
+  assert.equal((await request('/api/confirm', second)).status, 409);
+  assert.equal((await request(site)).headers.get('Location'), edit.target);
+});
+
+test('send reveals only the operation, never whether the supplied email owns a taken name', async () => {
+  const { request } = client({ async send() {}, async verify(email) { return email; } });
+  const send = email => request('/api/send', { ...details, email }).then(r => r.json());
+  assert.deepEqual(await send(details.email), { sent: true, action: 'claim' });
+  assert.equal((await request('/api/confirm', { ...claim, code: '123456' })).status, 200);
+  for (const email of [details.email, 'someone@nyu.edu']) {
+    assert.deepEqual(await send(email), { sent: true, action: 'update' });
+  }
+});
+
+test('a pending update cannot create a name if the original claim disappears', async () => {
+  const { request, withCode, db } = client();
+  assert.equal((await request('/api/confirm', await withCode(details))).status, 200);
+  const edit = await withCode(details);
+  assert.equal(edit.action, 'update');
+  await db.prepare('DELETE FROM claims WHERE name = ?').bind(details.name).run();
+  assert.equal((await request('/api/confirm', edit)).status, 403);
+  assert.equal((await request(site)).status, 404);
+});
 
 test('availability changes only after a valid code claims a name independent of the email', async () => {
   const { request, withCode } = client();
@@ -44,8 +86,9 @@ test('availability changes only after a valid code claims a name independent of 
 
 test('two verified claimants racing for one name get one winner and one conflict', async () => {
   const { request, withCode } = client();
-  const other = { ...claim, email: 'xy456@nyu.edu', target: 'https://example.com/' };
-  const contenders = await Promise.all([claim, other].map(withCode));
+  const other = { ...details, email: 'xy456@nyu.edu', target: 'https://example.com/' };
+  const contenders = await Promise.all([details, other].map(withCode));
+  assert.deepEqual(contenders.map(data => data.action), ['claim', 'claim']);
   const results = await Promise.all(contenders.map(data => request('/api/confirm', data)));
   assert.deepEqual(results.map(res => res.status).sort(), [200, 409]);
   const winner = contenders[results.findIndex(res => res.status === 200)];
@@ -121,9 +164,9 @@ test('production auth checks verified identities and keeps credentials out of re
     }, { headers: { 'Set-Cookie': 'auth=private-refresh' } });
   });
   const { request } = client(provider);
-  const send = await request('/api/send', claim);
+  const send = await request('/api/send', details);
   const confirm = await request('/api/confirm', { ...claim, code: '123456' });
-  assert.deepEqual(await send.json(), { sent: true });
+  assert.deepEqual(await send.json(), { sent: true, action: 'claim' });
   assert.deepEqual(await confirm.json(), { name: claim.name, target: claim.target });
   for (const response of [send, confirm]) {
     assert.doesNotMatch(JSON.stringify([...response.headers]), /private-|test-key|123456|set-cookie/i);
@@ -169,6 +212,7 @@ test('invalid or unavailable requests fail before sending email', async () => {
     assert.equal((await request('/api/send', { ...claim, ...changes })).status, 400);
   }
   assert.equal((await request('/api/send', { ...claim, action: 'update' })).status, 409);
+  assert.equal((await request('/api/confirm', { ...details, code: '123456' })).status, 400);
   assert.equal(sent, 0);
 });
 

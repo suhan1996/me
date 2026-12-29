@@ -1,6 +1,52 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
+import { previewEnv } from './dev-env.mjs';
+
+async function checkProfileClaims(t, DB) {
+  const name = 'test-' + randomUUID();
+  const owner = name + '@nyu.edu';
+  const other = 'other-' + owner;
+  const target = 'https://example.org/' + name;
+  const profile = JSON.stringify({ displayName: name, bio: 'Hello · 你好', links: [] });
+  const read = () => DB.prepare('SELECT target, profile FROM claims WHERE name = ?').bind(name).first();
+  const change = (email, url, page) => DB.prepare(
+    'UPDATE claims SET target = ?, profile = ? WHERE name = ? AND owner = ?'
+  ).bind(url, page, name, email).run();
+
+  // Clean up only the randomized fixtures, including on a failed update assertion.
+  t.after(() => DB.prepare('DELETE FROM claims WHERE owner = ? AND name IN (?, ?)')
+    .bind(owner, name, name + '-b').run());
+  await DB.prepare('INSERT INTO claims (name, owner, profile) VALUES (?, ?, ?)')
+    .bind(name, owner, profile).run();
+  const second = await DB.prepare(
+    'INSERT INTO claims (name, owner, target) VALUES (?, ?, ?) ON CONFLICT DO NOTHING'
+  ).bind(name + '-b', owner, target).run();
+  assert.equal(second.meta.changes, 0);
+  assert.equal((await change(other, target, null)).meta.changes, 0);
+  for (const [url, page] of [[null, null], [target, profile], ['http://example.org/', null],
+    [null, '[]'], [null, JSON.stringify({ bio: 'a'.repeat(100000) })]]) {
+    await assert.rejects(change(owner, url, page), error =>
+      error.code === '23514' || error.errcode === 275); // Postgres and SQLite CHECK violations
+  }
+  assert.deepEqual(await read(), { target: null, profile });
+  assert.equal((await change(owner, target, null)).meta.changes, 1);
+  assert.deepEqual(await read(), { target, profile: null });
+  assert.equal((await change(other, null, profile)).meta.changes, 0);
+  assert.equal((await change(owner, null, profile)).meta.changes, 1);
+  assert.deepEqual(await read(), { target: null, profile });
+}
+
+test('preview profiles share ownership and switch between page and redirect', t =>
+  checkProfileClaims(t, previewEnv().env.DB));
+
+test('Neon profiles share ownership and switch between page and redirect', {
+  skip: process.env.RUN_NEON_TESTS !== '1',
+}, async t => {
+  const { createDatabase } = await import('../src/neon-db.mjs');
+  assert.ok(process.env.DATABASE_URL, 'DATABASE_URL is required for RUN_NEON_TESTS=1');
+  await checkProfileClaims(t, createDatabase(process.env.DATABASE_URL).DB);
+});
 
 // Opt in only after applying postgres.sql on the dedicated claims database.
 test('Neon enforces concurrent claims, ownership and durable counters', {

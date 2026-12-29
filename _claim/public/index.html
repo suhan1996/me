@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Choose your address · nyu.sh</title>
+  <title>Claim or update your address · nyu.sh</title>
   <link rel="icon" href="/sh.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
-  <script defer src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <main>
@@ -17,27 +17,63 @@
         <span class="size"><span id="width" aria-hidden="true">yourname</span><input id="name" form="details" aria-label="Your chosen prefix" autocomplete="off" placeholder="yourname" autocapitalize="none" spellcheck="false" maxlength="63" aria-describedby="status" required></span><span class="letters">.nyu.sh</span>
       </label>
       <a class="address" hidden></a>
-      <h1 id="heading" tabindex="-1"><span class="letters">choose your address</span> <span class="letters" lang="zh-Hans">自选域名</span></h1>
+      <h1 id="heading" tabindex="-1" hidden><span></span> <span lang="zh-Hans"></span></h1>
       <p id="intro"></p>
     </header>
 
     <form id="details">
-      <p class="hint" id="status" role="status"></p>
-      <label class="field" for="target"><span class="letters">destination</span>
-        <input id="target" type="url" inputmode="url" placeholder="https://yourwebsite.com" autocomplete="url" maxlength="2048" required>
-      </label>
+      <div class="hint">
+        <p id="status" role="status"></p>
+        <button type="button" class="minor" id="load" hidden>load existing page</button>
+      </div>
+      <div class="choices" role="group" aria-label="Address type">
+        <button class="letters" id="pageChoice" type="button" aria-pressed="true">create a page</button>
+        <button class="letters" id="siteChoice" type="button" aria-pressed="false">link a site</button>
+      </div>
+      <fieldset id="page" aria-label="LittleLink page">
+        <div class="identity">
+          <label class="portrait" title="Add a photo">
+            <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" aria-label="Add a photo">
+            <img id="photoPreview" alt="" hidden>
+            <span id="photoText">+ photo</span>
+          </label>
+          <label class="field" for="displayName"><span class="letters">display name</span>
+            <input id="displayName" maxlength="64" autocomplete="name" placeholder="Your name" required>
+          </label>
+        </div>
+        <button class="minor" type="button" id="removePhoto" hidden>remove photo</button>
+        <label class="field" for="bio"><span class="letters">bio</span>
+          <textarea id="bio" rows="2" maxlength="280" placeholder="A little about you"></textarea>
+        </label>
+        <div id="links"></div>
+        <div class="tools">
+          <button type="button" class="minor" id="add">+ add a link</button>
+          <button type="button" class="minor" id="preview">preview page</button>
+        </div>
+      </fieldset>
+      <fieldset id="site" aria-label="Link an existing site" hidden disabled>
+        <label class="field" for="target"><span class="letters">destination</span>
+          <input id="target" type="url" inputmode="url" placeholder="https://yourwebsite.com" autocomplete="url" maxlength="2048" required>
+        </label>
+        <details class="guide">
+          <summary>No site yet? Build one with AI</summary>
+          <p>Connect <a href="https://chatgpt.com/plugins/plugin_asdk_app_691f1f8f72408191afdbbdf8242bdf86">Netlify in ChatGPT</a> or use your own AI. Paste this prompt and bring the public URL back here.</p>
+          <textarea id="prompt" aria-label="Website prompt" readonly rows="5">Help me build my first personal website. Ask me for my name, a short introduction, favorite links and design preferences. Only use details I agree to make public. Create a mobile-friendly, self-contained index.html. Show me the page for approval. Once I approve it, use @Netlify if connected to publish a new public site on my own free plan, and give me its verified production HTTPS URL. If you cannot deploy, give me the index.html file and guide me through uploading its folder to Netlify Drop. I’ll paste the URL into https://claim.nyu.sh/ myself. Never ask for my verification code, change DNS or use paid services.</textarea>
+          <button class="minor" id="copy" type="button">copy prompt</button>
+        </details>
+      </fieldset>
       <label class="field" for="email"><span class="letters">nyu email</span>
         <input id="email" type="email" placeholder="abc123@nyu.edu" autocomplete="email" autocapitalize="none" spellcheck="false" required>
       </label>
       <div class="actions">
         <button class="letters" type="submit" id="send">email me a code</button>
-        <button class="letters" type="button" id="mode">edit a link</button>
       </div>
       <p class="note" id="policy">One free address per verified @nyu.edu email.</p>
     </form>
 
     <form id="verify" hidden>
       <p id="demo" hidden></p>
+      <p id="review"></p>
       <label class="field" for="code"><span class="letters">verification code</span>
         <input id="code" inputmode="numeric" placeholder="000000" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required>
       </label>
@@ -52,10 +88,21 @@
 
     <section id="success" hidden>
       <p id="saved"></p>
-      <div class="actions"><button class="letters" id="again">edit this link</button></div>
+      <div class="actions"><button class="letters" id="again">make changes</button></div>
     </section>
     <p id="error" role="alert"></p>
   </main>
+  <dialog id="draft" aria-label="LittleLink preview">
+    <div><span>LittleLink preview</span><button type="button" class="minor" id="close">back to editor</button></div>
+    <iframe title="Your page preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+  </dialog>
+  <template id="linkRow">
+    <div class="link-row">
+      <input type="text" maxlength="48" placeholder="Label" aria-label="Link label">
+      <input type="url" maxlength="2048" placeholder="https://…" required aria-label="Link URL" autocapitalize="none" spellcheck="false">
+      <button type="button" aria-label="Remove link">×</button>
+    </div>
+  </template>
   <footer>
     <span>Independent project by IMA alumni <a href="https://nyu.sh/">Han Su</a>.</span>
     <a href="mailto:hansu@alum.mit.edu?subject=nyu.sh%20link%20report">report abuse</a>

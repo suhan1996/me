@@ -5,6 +5,7 @@ import { prefix } from './src/rules.mjs';
 import { previewEnv } from './test/dev-env.mjs';
 
 const { env, auth } = previewEnv();
+env.local = true;
 const site = 'https://claim.nyu.sh';
 
 createServer(async (req, res) => {

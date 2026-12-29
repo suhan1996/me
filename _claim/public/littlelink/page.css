@@ -1,0 +1,25 @@
+/* nyu.sh adjustments for the LittleLink template */
+body { min-height: 100svh; display: grid; place-items: center; font-family: system-ui, sans-serif; }
+.container { padding: clamp(2rem, 7svh, 5rem) 1rem 2rem; min-width: 0; overflow-wrap: anywhere; }
+.avatar { width: 7rem; height: 7rem; margin-bottom: 1.25rem; }
+.monogram {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #30302f;
+  font: 500 3.4rem/1 Georgia, serif;
+}
+h1 { font-family: Georgia, 'Songti SC', serif; font-size: clamp(2rem, 6vw, 2.6rem); letter-spacing: .025em; margin: 0; }
+.handle { margin: .45rem 0 1.5rem; font-size: .9375rem; letter-spacing: .045em; opacity: .68; }
+.container p { max-width: 25rem; margin: 0 auto 1.75rem; white-space: pre-line; font-size: 1.025rem; text-wrap: balance; }
+.button-stack { display: grid; justify-items: center; gap: .8rem; }
+.button { width: min(100%, 21rem); margin: 0; font-size: 1rem; font-weight: 600; }
+.button span { min-width: 0; }
+.button:not([href]) { cursor: default; }
+.button.button-default { --button-background: #30302f; }
+footer { margin: 3rem 0 0; font-size: .8125rem; opacity: .78; }
+footer a { color: inherit; text-underline-offset: .2em; white-space: nowrap; }
+footer a + a { margin-left: .8rem; }
+@media (prefers-color-scheme: dark) {
+  .monogram { background: #eee; color: #222; }
+}
