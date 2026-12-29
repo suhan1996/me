@@ -1,0 +1,74 @@
+{
+  "Zoo": {
+    "slug": "zoo",
+    "description": "Adopt a virtual animal in Zoo, a p5.js playground that fits in one HTML file. Chat with AI to change how your pet looks."
+  },
+  "押韵大师": {
+    "slug": "rhyme-master",
+    "description": "Rhyme Master helps songwriters and freestyle rappers find Mandarin rhymes, from single characters to four-character phrases."
+  },
+  "Voca": {
+    "slug": "voca",
+    "description": "Voca highlights English words outside a reader’s vocabulary list and shows definitions on hover as they browse the web."
+  },
+  "Slime Mold's Perception and Cognition": {
+    "slug": "slime-mold",
+    "description": "Can slime mold anticipate a recurring event? Han Su, Gus and Wenshu explored the link between perception and memory."
+  },
+  "Webber": {
+    "slug": "webber",
+    "description": "Webber, Han Su’s Interactive Media Arts capstone, lets people visiting the same website discuss it through a Chrome extension."
+  },
+  "24 Characters": {
+    "slug": "24-characters",
+    "description": "A digital art project about the 24 Chinese characters that spell out China’s core socialist values in public spaces."
+  },
+  "Islamic Star Painting Board": {
+    "slug": "islamic-star-painting-board",
+    "description": "Draw repeating geometric patterns in a browser with a painting board inspired by the Islamic star motifs of Abu Dhabi."
+  },
+  "3Dictionary": {
+    "slug": "3dictionary",
+    "description": "Han Su built 3Dictionary while studying for the GRE to visualize how English synonyms relate to one another in three dimensions."
+  },
+  "HCI Research · 交互实验": {
+    "slug": "hci-research",
+    "description": "Han Su worked with Professor Oded Nov at NYU Tandon on a human-computer interaction study of what influences people’s decisions."
+  },
+  "AR Menu with Tangible Interactions": {
+    "slug": "ar-menu",
+    "description": "An augmented reality restaurant menu pairs 3D models of dishes with nutrition information and a 360-degree view of the kitchen."
+  },
+  "Lysense": {
+    "slug": "lysense",
+    "description": "Lysense explores how augmented reality and projected light could show pedestrians and drivers where their paths might cross."
+  },
+  "PeriodicAR": {
+    "slug": "periodic-ar",
+    "description": "Explore the periodic table with facial movements in PeriodicAR, a Three.js project featuring 3D atomic models and flame test colors."
+  },
+  "Panorama Photography": {
+    "slug": "panorama-photography",
+    "description": "Han Su’s panoramic photographs on Google Maps show places in their wider surroundings as part of the Local Guides program."
+  },
+  "Hottnesscale": {
+    "slug": "hottnesscale",
+    "description": "Hottnesscale is a machine learning class project that explores how a model trained on subjective beauty labels scores portraits."
+  },
+  "iGEM · Team NYU Shanghai": {
+    "slug": "igem-nyu-shanghai",
+    "description": "The 2015 NYU Shanghai iGEM team made music from the colors and spatial patterns of bacterial colonies."
+  },
+  "Find Professor Lehman": {
+    "slug": "find-professor-lehman",
+    "description": "Inspired by a Monday morning lecture at NYU Shanghai, this student game found a player in Professor Lehman himself at the IMA final show."
+  },
+  "Shanghai·静": {
+    "slug": "shanghai-jing",
+    "description": "Shanghai·静 combines 3D models of Shikumen houses with 360-degree documentaries of Shanghai’s old neighborhoods filmed in 2015."
+  },
+  "Biological Simulations": {
+    "slug": "biological-simulations",
+    "description": "A virtual reality tour for NYU Shanghai’s 2015 iGEM project invites visitors inside a model of an E. coli cell to explore its structure."
+  }
+}

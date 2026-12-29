@@ -279,6 +279,10 @@ var Grid = (function() {
 			return false;
 		} ).children( 'a' ).on( 'click', function(e) {
 
+			if ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0 ) {
+				return;
+			}
+
 			var $item = $( this ).parent();
 			// check if item already opened
 			current === $item.index() ? hidePreview() : showPreview( $item );
@@ -342,8 +346,9 @@ var Grid = (function() {
 			this.$title = $( '<h3></h3>' );
 			this.$date = $( '<time class="og-date"></time>' );
 			this.$description = $( '<p></p>' );
-			this.$href = $( '<a href="#">Visit website</a>' );
-			this.$details = $( '<div class="og-details"></div>' ).append( this.$title, this.$date, this.$href, this.$description );
+			this.$href = $( '<a></a>' );
+			this.$permalink = $( '<a class="og-permalink">Project details</a>' );
+			this.$details = $( '<div class="og-details"></div>' ).append( this.$title, this.$date, this.$href, this.$permalink, this.$description );
 			this.$loading = $( '<div class="og-loading"></div>' );
 			this.$fullimage = $( '<div class="og-fullimg"></div>' ).append( this.$loading );
 			this.$closePreview = $( '<span class="og-close"></span>' );
@@ -380,6 +385,7 @@ var Grid = (function() {
 			var $itemEl = this.$item.children( 'a' ),
 				eldata = {
 					href : $itemEl.attr( 'href' ),
+					website : $itemEl.attr( 'data-website' ),
 					largesrc : $itemEl.data( 'largesrc' ),
 					title : $itemEl.data( 'title' ),
 					year : $itemEl.attr( 'data-year' ),
@@ -393,7 +399,9 @@ var Grid = (function() {
 				.toggle( !!eldata.year );
 			this.$description.html( eldata.description );
 			this.$details.scrollTop( 0 );
-			this.$href.attr( 'href', eldata.href );
+			this.$href.attr( 'href', eldata.website || eldata.href )
+				.text( eldata.website || !this.$item.hasClass( 'project__card' ) ? 'Visit website' : 'Project details' );
+			this.$permalink.attr( 'href', eldata.href ).toggle( !!eldata.website );
 
 			var self = this;
 			
@@ -414,7 +422,7 @@ var Grid = (function() {
 						self.$largeImg = $img.fadeIn( 350 );
 						self.$fullimage.append( self.$largeImg );
 					}
-				} ).attr( 'src', eldata.largesrc );	
+				} ).attr( 'alt', eldata.title ).attr( 'src', eldata.largesrc );
 			}
 
 		},

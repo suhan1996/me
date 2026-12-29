@@ -117,7 +117,7 @@
 }
 
 .rm-logo, 
-.rm-content h2,
+.rm-content h1,
 .rm-content h4,
 a.rm-button-open,
 .rm-modal h5 {
@@ -142,7 +142,7 @@ a.rm-button-open,
 		0 0 0 8px #e6b741;
 }
 
-.rm-content h2 {
+.rm-content h1 {
 	letter-spacing: 2px;
 	font-size: 26px;
 	text-shadow: 1px 1px 0 #fff, 3px 3px 0 #e6b741;

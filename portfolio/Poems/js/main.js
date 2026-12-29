@@ -38,6 +38,7 @@
 		gridItems = gridItemsContainer.querySelectorAll('.grid__item'),
 		contentItems = contentItemsContainer.querySelectorAll('.content__item'),
 		closeCtrl = contentItemsContainer.querySelector('.close-button'),
+		permalink = document.createElement('a'),
 		current = -1,
 		lockScroll = false, xscroll, yscroll,
 		isAnimating = false,
@@ -69,9 +70,12 @@
 	}
 
 	function initEvents() {
+		permalink.rel = 'bookmark';
 		[].slice.call(gridItems).forEach(function(item, pos) {
 			// grid item click event
 			item.addEventListener('click', function(ev) {
+				// The card is also a real link for opening or saving the standalone page.
+				if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;
 				ev.preventDefault();
 				if(isAnimating || current === pos) {
 					return false;
@@ -156,7 +160,14 @@
 			// show the main content container
 			classie.add(contentItemsContainer, 'content--show');
 			// show content item:
-			classie.add(contentItems[current], 'content__item--show');
+			var article = contentItems[current];
+			if (item.getAttribute('href') !== '#') {
+				permalink.href = item.href;
+				permalink.lang = article.lang;
+				permalink.textContent = { 'zh-Hans': '单页阅读', 'zh-Hant': '單頁閱讀', 'en': 'Permalink' }[article.lang];
+				article.querySelector('.meta--full').appendChild(permalink);
+			}
+			classie.add(article, 'content__item--show');
 			// show close control
 			classie.add(closeCtrl, 'close-button--show');
 			// sets overflow hidden to the body and allows the switch to the content scroll

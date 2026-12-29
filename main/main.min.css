@@ -12,8 +12,7 @@ a, body {
 
 .hv:hover{
     cursor: default	;
-    color: #444;
-    /*background: blue;*/
+    color: red;
 }
 .p-index-mailform__input:focus, a:active, a:hover {
     outline: 0
@@ -263,7 +262,7 @@ table {
 body {
     margin: 0;
     min-height: 100%;
-    overflow: hidden;
+    overflow: auto;
     /*font-family: 'Ropa Sans'*/
     /*font-family: 'KoPub Batang';*/
     font-family: 'Lato';
@@ -343,7 +342,7 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .p-index-content__link {
-        padding-right: 30%
+        padding-right: 0
     }
 }
 
@@ -748,4 +747,38 @@ h1, h2, h3, h4, h5, h6 {
 
 .p-index-page__in {
     position: relative
+}
+
+.p-index-page a { cursor: pointer; }
+.p-index-page a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.p-index-content__excerpt span:hover, .social a:hover { color: red; }
+.p-index-content__excerpt { text-wrap: balance; }
+.p-index-content__excerpt [lang] { white-space: nowrap; }
+.social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin-top: 1.5rem;
+}
+.social a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+    transition: color .18s;
+}
+.social .fa-envelope-o { font-size: 20px; }
+@media (max-width: 650px) {
+    .p-index-content__excerpt [lang] { display: block; margin-top: .4em; }
+}
+@media (max-width: 568px) {
+    .social { justify-content: flex-start; margin-left: -.55rem; }
+    .p-index-content__excerpt { letter-spacing: .14em; }
+}
+@media (max-height: 460px) {
+    .p-index-page { top: 0; padding-block: 1.5rem; bottom: auto; }
+    .p-index-content__excerpt { margin-block: 1.5rem; }
+    .social { margin-top: .5rem; }
 }

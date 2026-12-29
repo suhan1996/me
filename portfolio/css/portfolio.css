@@ -96,3 +96,12 @@ img {
 
 a:is(:hover, :focus-visible, :active) img { opacity: .85; }
 #sketch.ready + nav img { opacity: 0; }
+
+.portfolio-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
