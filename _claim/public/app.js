@@ -220,7 +220,7 @@ function previewPage() {
   if (!profile) return;
   const name = empty ? 'violet' : field.value.trim() || field.placeholder;
   const frame = draft.querySelector('iframe');
-  byId('previewTitle').textContent = empty ? 'Example page' : 'LittleLink preview';
+  byId('previewTitle').textContent = empty ? 'Example page' : 'nyu.sh preview';
   frame.title = empty ? 'Violet Chen example page' : 'Your page preview';
   frame.srcdoc = renderPage(name, profile, { draft: true });
   draft.showModal();
