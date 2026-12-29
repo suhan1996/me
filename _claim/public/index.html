@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Choose your address · nyu.sh</title>
+  <link rel="icon" href="/sh.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="brand" href="https://nyu.sh/" aria-label="nyu.sh home"><img src="/sh.svg" width="52" height="52" alt=""></a>
+      <label class="handle" for="name">
+        <span class="size"><span id="width" aria-hidden="true">yourname</span><input id="name" form="details" aria-label="Your chosen prefix" autocomplete="off" placeholder="yourname" autocapitalize="none" spellcheck="false" maxlength="63" aria-describedby="status" required></span><span class="letters">.nyu.sh</span>
+      </label>
+      <a class="address" hidden></a>
+      <h1 id="heading" tabindex="-1"><span class="letters">choose your address</span> <span class="letters" lang="zh-Hans">自选域名</span></h1>
+      <p id="intro"></p>
+    </header>
+
+    <form id="details">
+      <p class="hint" id="status" role="status"></p>
+      <label class="field" for="target"><span class="letters">destination</span>
+        <input id="target" type="url" inputmode="url" placeholder="https://yourwebsite.com" autocomplete="url" maxlength="2048" required>
+      </label>
+      <label class="field" for="email"><span class="letters">nyu email</span>
+        <input id="email" type="email" placeholder="abc123@nyu.edu" autocomplete="email" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <div class="actions">
+        <button class="letters" type="submit" id="send">email me a code</button>
+        <button class="letters" type="button" id="mode">edit a link</button>
+      </div>
+      <p class="note" id="policy">One free address per verified @nyu.edu email.</p>
+    </form>
+
+    <form id="verify" hidden>
+      <p id="demo" hidden></p>
+      <label class="field" for="code"><span class="letters">verification code</span>
+        <input id="code" inputmode="numeric" placeholder="000000" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required>
+      </label>
+      <div class="actions">
+        <button class="letters" type="submit" id="confirm">claim address</button>
+      </div>
+      <div class="actions secondary">
+        <button type="button" class="letters" id="change">change details</button>
+        <button type="button" class="letters" id="resend">resend code</button>
+      </div>
+    </form>
+
+    <section id="success" hidden>
+      <p id="saved"></p>
+      <div class="actions"><button class="letters" id="again">edit this link</button></div>
+    </section>
+    <p id="error" role="alert"></p>
+  </main>
+  <footer>
+    <span>Independent project by IMA alumni <a href="https://nyu.sh/">Han Su</a>.</span>
+    <a href="mailto:hansu@alum.mit.edu?subject=nyu.sh%20link%20report">report abuse</a>
+  </footer>
+</body>
+</html>

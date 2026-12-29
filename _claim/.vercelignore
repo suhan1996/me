@@ -1,0 +1,11 @@
+.git
+.vercel
+.env*
+.dev.vars*
+node_modules
+test
+dev.mjs
+*.sqlite*
+*.sql
+*.md
+migrate.mjs
