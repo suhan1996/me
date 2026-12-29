@@ -202,10 +202,27 @@ function content() {
   };
 }
 
+// Keep the example entirely in the preview, independent of any real claim for “violet”.
+const violetExample = {
+  displayName: 'Violet Chen',
+  bio: 'I make small games and photograph the city at night.',
+  links: [
+    { label: 'GitHub', url: 'https://github.com/' },
+    { label: 'Instagram', url: 'https://www.instagram.com/' },
+    { label: 'Game jams', url: 'https://itch.io/jams' },
+  ],
+};
+
 function previewPage() {
-  const data = content();
-  if (!data) return;
-  draft.querySelector('iframe').srcdoc = renderPage(field.value.trim() || field.placeholder, data.profile, { draft: true });
+  const empty = !photo && !displayName.value.trim() && !byId('bio').value.trim() &&
+    ![...links.querySelectorAll('input')].some(input => input.value.trim());
+  const profile = empty ? violetExample : content()?.profile;
+  if (!profile) return;
+  const name = empty ? 'violet' : field.value.trim() || field.placeholder;
+  const frame = draft.querySelector('iframe');
+  byId('previewTitle').textContent = empty ? 'Example page' : 'LittleLink preview';
+  frame.title = empty ? 'Violet Chen example page' : 'Your page preview';
+  frame.srcdoc = renderPage(name, profile, { draft: true });
   draft.showModal();
 }
 

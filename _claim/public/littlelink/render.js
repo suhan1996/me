@@ -54,7 +54,7 @@ export function renderPage(name, { displayName, photo, bio, links }, { draft = f
     </main>
     <footer>Personal page on ${draft ? 'nyu.sh' : `<a href="${portal}">nyu.sh</a>
       <a href="${portal}?name=${encodeURIComponent(name)}">edit page</a>
-      <a href="mailto:hansu@alum.mit.edu?subject=Report%20${encodeURIComponent(handle)}">report abuse</a>`}</footer>
+      <a href="mailto:hansu@alum.mit.edu?subject=Feedback%20on%20${encodeURIComponent(handle)}">Feedback</a>`}</footer>
   </div></div>
 </body>
 </html>`;
