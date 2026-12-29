@@ -9,8 +9,6 @@
  * http://www.codrops.com
  */
 ;(function(window) {
-	var loaded = false;
-
 	'use strict';
 
 	var support = { transitions: Modernizr.csstransitions },
@@ -18,19 +16,16 @@
 		transEndEventNames = { 'WebkitTransition': 'webkitTransitionEnd', 'MozTransition': 'transitionend', 'OTransition': 'oTransitionEnd', 'msTransition': 'MSTransitionEnd', 'transition': 'transitionend' },
 		transEndEventName = transEndEventNames[ Modernizr.prefixed( 'transition' ) ],
 		onEndTransition = function( el, callback ) {
-			var onEndCallbackFn = function( ev ) {
-				if( support.transitions ) {
-					if( ev.target != this ) return;
-					this.removeEventListener( transEndEventName, onEndCallbackFn );
-				}
-				if( callback && typeof callback === 'function' ) { callback.call(this); }
-			};
-			if( support.transitions ) {
-				el.addEventListener( transEndEventName, onEndCallbackFn );
+			if (!support.transitions) return callback();
+			// A cancelled or zero-distance transition may never emit transitionend.
+			var timer = setTimeout(finish, 750);
+			function finish(ev) {
+				if (ev && ev.target !== el) return;
+				clearTimeout(timer);
+				el.removeEventListener(transEndEventName, finish);
+				callback();
 			}
-			else {
-				onEndCallbackFn();
-			}
+			el.addEventListener(transEndEventName, finish);
 		};
 
 	/**
@@ -115,10 +110,7 @@
 			classie.add(self.gridEl, 'grid--loaded');
 			// init/bind events
 			self._initEvents();
-			// create the large image and append it to the DOM
-			self._setOriginal();
-			// create the clone image and append it to the DOM
-			self._setClone();
+			self._syncPreview();
 		});
 	};
 
@@ -127,48 +119,34 @@
 	 */
 	GridFx.prototype._initEvents = function () {
 		var self = this;
-			// clickEvent = (document.ontouchstart!==null ? 'click' : 'touchstart');
 
-		this.items.forEach(function(item) {
-			// var touchend = function(ev) {
-			// 		ev.preventDefault();
-			// 		self._openItem(ev, item);
-			// 		item.removeEventListener('touchend', touchend);
-			// 	},
-			// 	touchmove = function(ev) {
-			// 		item.removeEventListener('touchend', touchend);
-			// 	},
-			// 	manageTouch = function() {
-			// 		item.addEventListener('touchend', touchend);
-			// 		item.addEventListener('touchmove', touchmove);
-			// 	};
-
+		this.closeCtrl.disabled = true;
+		this.photos = this.items.map(function(item) {
+			var id = item.querySelector('a').getAttribute('href');
 			item.addEventListener('click', function(ev) {
-				//if(clickEvent === 'click') {
-					ev.preventDefault();
-					self._openItem(ev, item);
-				// }
-				// else {
-				// 	manageTouch();
-				// }
+				if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;
+				ev.preventDefault();
+				if (self.isExpanded) return;
+				window.history.pushState(Object.assign({}, window.history.state, {photo: id}), '');
+				self._syncPreview();
 			});
+			return id;
 		});
 
-		// close expanded image
-		this.closeCtrl.addEventListener('click', function() {
-            if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
-                // some code..
-                location.reload();
-            }
-            if(!loaded){
-            	console.log("refresh");
-                location.reload();
-            }
-			self._closeItem();
+		function dismiss() {
+			if (!self.isExpanded || self.backPending) return;
+			self.backPending = true;
+			window.history.back();
+		}
 
-
-
-			console.log(loaded,"close");
+		this.closeCtrl.addEventListener('click', dismiss);
+		document.addEventListener('keydown', function(ev) {
+			if (ev.key !== 'Escape' || ev.defaultPrevented || !self.isExpanded) return;
+			ev.preventDefault();
+			dismiss();
+		});
+		window.addEventListener('popstate', function() {
+			self._syncPreview();
 		});
 
 		window.addEventListener('resize', throttle(function(ev) {
@@ -177,13 +155,24 @@
 		}, 10));
 	}
 
-	/**
-	 * open a grid item
-	 */
-	GridFx.prototype._openItem = function(ev, item) {
-        loaded = false;
+	// Traversing history never creates a new entry. The same state also works on reload.
+	GridFx.prototype._syncPreview = function() {
+		this.backPending = false;
+		var state = window.history.state,
+			index = this.photos.indexOf(state && state.photo);
+		if (this.isExpanded && this.current === index) return;
+		if (this.isExpanded) this._closeItem();
+		if (index !== -1) this._openItem(this.items[index]);
+	};
 
-        if( this.isAnimating || this.isExpanded ) return;
+	GridFx.prototype._openItem = function(item) {
+		// Forward or a new selection may interrupt the previous closing animation.
+		if (this.originalImg) this._resetPreview();
+		this.previousOverflow = document.documentElement.style.overflow;
+		document.documentElement.style.overflow = 'hidden';
+		this.closeCtrl.disabled = false;
+		this.closeCtrl.focus({preventScroll: true});
+		this.gridEl.inert = true;
 		this.isAnimating = true;
 		this.isExpanded = true;
 
@@ -219,7 +208,8 @@
 			dy = ((this.options.imgPosition.y > 0 ? 1-Math.abs(this.options.imgPosition.y) : Math.abs(this.options.imgPosition.y)) * win.height + this.options.imgPosition.y * win.height/2) - gridImgOffset.top - 0.5 * gridImg.offsetHeight,
 			z = Math.min( Math.min(win.width*Math.abs(this.options.imgPosition.x) - this.options.pagemargin, originalSize.width - this.options.pagemargin)/gridImg.offsetWidth, Math.min(win.height*Math.abs(this.options.imgPosition.y) - this.options.pagemargin, originalSize.height - this.options.pagemargin)/gridImg.offsetHeight );
 
-		// apply transform to the clone
+		// Start the new clone at the thumbnail before transitioning to full size.
+		this.cloneImg.getBoundingClientRect();
 		this.cloneImg.style.WebkitTransform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale3d(' + z + ', ' + z + ', 1)';
 		this.cloneImg.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale3d(' + z + ', ' + z + ', 1)';
 
@@ -229,88 +219,67 @@
 			this.previewDescriptionEl.innerHTML = descriptionEl.innerHTML;
 		}
 
-		var self = this;
-		setTimeout(function() { 
-			// controls the elements inside the expanded view
-			classie.add(self.previewEl, 'preview--open');
-			// callback
-			self.options.onExpand();
-		}, 0);
+		classie.add(this.previewEl, 'preview--open');
+		this.options.onExpand();
 
-		// after the clone animates..
+		// Each preview has its own image nodes. Ignore late loads after Back/Forward.
+		var self = this, original = this.originalImg;
 		onEndTransition(this.cloneImg, function() {
-			// when the original/large image is loaded..
-			imagesLoaded(self.originalImg, function() {
-				// close button just gets shown after the large image gets loaded
+			if (original !== self.originalImg) return;
+			imagesLoaded(original, function() {
+				if (original !== self.originalImg) return;
 				classie.add(self.previewEl, 'preview--image-loaded');
-                loaded=true;
-
-                // animate the opacity to 1
-				self.originalImg.style.opacity = 1;
-				// and once that's done..
-				onEndTransition(self.originalImg, function() {
-					// reset cloneImg
+				original.style.opacity = 1;
+				onEndTransition(original, function() {
+					if (original !== self.originalImg) return;
 					self.cloneImg.style.opacity = 0;
-					self.cloneImg.style.WebkitTransform = 'translate3d(0,0,0) scale3d(1,1,1)';
-					self.cloneImg.style.transform = 'translate3d(0,0,0) scale3d(1,1,1)';
-
 					self.isAnimating = false;
 				});
-				
-			});	
+			});
 		});
 	};
 
-	/**
-	 * create/set the original/large image element
-	 */
 	GridFx.prototype._setOriginal = function(src) {
-		if( !src ) {
-			this.originalImg = document.createElement('img');
-			this.originalImg.className = 'original';
-			this.originalImg.style.opacity = 0;
-			this.originalImg.style.maxWidth = 'calc(' + parseInt(Math.abs(this.options.imgPosition.x)*100) + 'vw - ' + this.options.pagemargin + 'px)';
-			this.originalImg.style.maxHeight = 'calc(' + parseInt(Math.abs(this.options.imgPosition.y)*100) + 'vh - ' + this.options.pagemargin + 'px)';
-			// need it because of firefox
-			this.originalImg.style.WebkitTransform = 'translate3d(0,0,0) scale3d(1,1,1)';
-			this.originalImg.style.transform = 'translate3d(0,0,0) scale3d(1,1,1)';
-			src = '';
-			this.previewEl.appendChild(this.originalImg);
-		}
-
-		this.originalImg.setAttribute('src', src);
+		var img = this.originalImg = document.createElement('img');
+		img.className = 'original';
+		img.style.opacity = 0;
+		img.style.maxWidth = 'calc(' + parseInt(Math.abs(this.options.imgPosition.x)*100) + 'vw - ' + this.options.pagemargin + 'px)';
+		img.style.maxHeight = 'calc(' + parseInt(Math.abs(this.options.imgPosition.y)*100) + 'vh - ' + this.options.pagemargin + 'px)';
+		img.alt = this.items[this.current].querySelector('img').alt;
+		img.src = src;
+		this.previewEl.appendChild(img);
 	};
 
-	/**
-	 * create/set the clone image element
-	 */
 	GridFx.prototype._setClone = function(src, settings) {
-		if( !src ) {
-			this.cloneImg = document.createElement('img');
-			this.cloneImg.className = 'clone';
-			src = '';
-			this.cloneImg.style.opacity = 0;
-			this.previewEl.appendChild(this.cloneImg);
-		}
-		else {
-			this.cloneImg.style.opacity = 1;
-			// set top/left/width/height of grid item's image to the clone
-			this.cloneImg.style.width = settings.width  + 'px';
-			this.cloneImg.style.height = settings.height  + 'px';
-			this.cloneImg.style.top = settings.top  + 'px';
-			this.cloneImg.style.left = settings.left  + 'px';
-		}
+		var img = this.cloneImg = document.createElement('img');
+		img.className = 'clone';
+		img.alt = '';
+		img.style.width = settings.width + 'px';
+		img.style.height = settings.height + 'px';
+		img.style.top = settings.top + 'px';
+		img.style.left = settings.left + 'px';
+		img.src = src;
+		this.previewEl.appendChild(img);
+	};
 
-		this.cloneImg.setAttribute('src', src);
+	GridFx.prototype._resetPreview = function() {
+		this.previewDescriptionEl.innerHTML = '';
+		classie.remove(this.items[this.current], 'grid__item--current');
+		this.originalImg.remove();
+		this.cloneImg.remove();
+		this.originalImg = this.cloneImg = null;
+		this.isAnimating = false;
 	};
 
 	/**
 	 * closes the original/large image view
 	 */
 	GridFx.prototype._closeItem = function() {
-		if( !this.isExpanded || this.isAnimating ) return;
 		this.isExpanded = false;
-		this.isAnimating = true;
+		document.documentElement.style.overflow = this.previousOverflow;
+		this.closeCtrl.disabled = true;
+		this.gridEl.inert = false;
+		this.items[this.current].querySelector('a').focus({preventScroll: true});
 
 		// the grid item's image and its offset
 		var gridItem = this.items[this.current],
@@ -324,6 +293,13 @@
 		// callback
 		this.options.onCloseItem(this, gridItem);
 
+		// A partially loaded or opening photo can be dismissed immediately.
+		if (this.isAnimating || !this.originalImg.offsetWidth) {
+			this._resetPreview();
+			return;
+		}
+		this.isAnimating = true;
+
 		// large image will animate back to the position of its grid's item
 		classie.add(this.originalImg, 'animate');
 
@@ -336,25 +312,13 @@
 		this.originalImg.style.WebkitTransform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale3d(' + z + ', ' + z + ', 1)';
 		this.originalImg.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale3d(' + z + ', ' + z + ', 1)';	
 		
-		// once that's done..
-		onEndTransition(this.originalImg, function() {
-			// clear description
-			self.previewDescriptionEl.innerHTML = '';
-
-			// show original grid item
+		var original = this.originalImg;
+		onEndTransition(original, function() {
+			if (original !== self.originalImg) return;
 			classie.remove(gridItem, 'grid__item--current');
-
-			// fade out the original image
-			setTimeout(function() { self.originalImg.style.opacity = 0;	}, 60);
-
-			// and after that
-			onEndTransition(self.originalImg, function() {
-				// reset original/large image
-				classie.remove(self.originalImg, 'animate');
-				self.originalImg.style.WebkitTransform = 'translate3d(0,0,0) scale3d(1,1,1)';
-				self.originalImg.style.transform = 'translate3d(0,0,0) scale3d(1,1,1)';
-
-				self.isAnimating = false;
+			original.style.opacity = 0;
+			onEndTransition(original, function() {
+				if (original === self.originalImg) self._resetPreview();
 			});
 		});
 	};

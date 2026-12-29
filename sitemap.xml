@@ -24,6 +24,84 @@
   <url>
     <loc>https://nyu.sh/portfolio/photo/</loc>
     <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/orange-bicycle.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/balancing-water.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/wet-street.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/floral-skirt.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/for-hire.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/voice-beneath-the-cross.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/lychee-cart.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/three-smiles.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/single-file.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/green-bottle.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/notebook.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/water-drops.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/phone-repair.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/coconut-exchange.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/football-at-the-steps.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/barefoot-rider.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/edge-of-the-stage.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/under-the-flag.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/double-vigil.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/stump-chair.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/cart-at-rest.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/wooden-crates.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/last-drop.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/market-in-motion.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/water-at-the-ankle.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/scanning-the-city.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://nyu.sh/portfolio/photo/img/original/46.png</image:loc>
     </image:image>
     <image:image>
@@ -44,6 +122,51 @@
   </url>
   <url>
     <loc>https://nyu.sh/portfolio/photo/blackandwhite.html</loc>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/balancing-water.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/wet-street.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/for-hire.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/voice-beneath-the-cross.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/three-smiles.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/single-file.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/notebook.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/water-drops.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/coconut-exchange.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/barefoot-rider.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/edge-of-the-stage.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/cart-at-rest.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/last-drop.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/market-in-motion.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/water-at-the-ankle.jpg</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://nyu.sh/portfolio/photo/img/original/1.png</image:loc>
     </image:image>
@@ -107,6 +230,39 @@
   </url>
   <url>
     <loc>https://nyu.sh/portfolio/photo/color.html</loc>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/orange-bicycle.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/floral-skirt.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/lychee-cart.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/green-bottle.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/phone-repair.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/football-at-the-steps.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/under-the-flag.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/double-vigil.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/stump-chair.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/wooden-crates.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/scanning-the-city.jpg</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://nyu.sh/portfolio/photo/img/original/18.png</image:loc>
     </image:image>
@@ -189,6 +345,51 @@
   <url>
     <loc>https://nyu.sh/portfolio/photo/culture.html</loc>
     <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/balancing-water.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/wet-street.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/for-hire.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/voice-beneath-the-cross.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/lychee-cart.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/phone-repair.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/coconut-exchange.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/football-at-the-steps.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/edge-of-the-stage.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/under-the-flag.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/double-vigil.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/cart-at-rest.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/wooden-crates.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/last-drop.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/market-in-motion.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://nyu.sh/portfolio/photo/img/original/18.png</image:loc>
     </image:image>
     <image:image>
@@ -227,6 +428,30 @@
   </url>
   <url>
     <loc>https://nyu.sh/portfolio/photo/faces.html</loc>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/balancing-water.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/floral-skirt.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/voice-beneath-the-cross.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/three-smiles.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/green-bottle.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/notebook.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/water-drops.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nyu.sh/portfolio/photo/img/original/barefoot-rider.jpg</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://nyu.sh/portfolio/photo/img/original/2.png</image:loc>
     </image:image>
@@ -379,6 +604,48 @@
     <loc>https://nyu.sh/politicsofcode/context-is-the-new-product/</loc>
   </url>
   <url>
+    <loc>https://nyu.sh/politicsofcode/from-software-as-a-service-to-service-is-the-software/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/how-will-agents-make-a-living-together/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/vibe-coding-and-the-return-of-the-mobile-web/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/a-desktop-inside-the-conversation/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/the-work-lies-outside-the-poem/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/a-free-market-for-information-in-my-head/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/who-gets-to-interrupt-me/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/the-immortalization-of-the-author/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/what-will-be-left-of-the-web/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/what-if-everyone-were-a-limited-partner/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/a-reverse-turing-test/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/who-was-trump-talking-to/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/something-out-of-nothing/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/politicsofcode/when-both-sides-blow-up-the-same-bridge/</loc>
+  </url>
+  <url>
     <loc>https://nyu.sh/politicsofcode/the-future-of-humanity-and-machine/</loc>
   </url>
   <url>
@@ -496,7 +763,25 @@
     <loc>https://nyu.sh/portfolio/Poems/si-nian/</loc>
   </url>
   <url>
+    <loc>https://nyu.sh/portfolio/Poems/tian-ni/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/ye-zhen/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/bu-luo-ke-jiu/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/belgrade/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/ren-ren-you-fen/</loc>
+  </url>
+  <url>
     <loc>https://nyu.sh/portfolio/Poems/chun-shui/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/qiu-ye-qi-nian/</loc>
   </url>
   <url>
     <loc>https://nyu.sh/portfolio/Poems/lin-xing-zeng-stis-xue-sheng/</loc>
@@ -538,13 +823,91 @@
     <loc>https://nyu.sh/portfolio/Poems/bu-lu-ke-lin-de-zhi-shi-dan-gao/</loc>
   </url>
   <url>
-    <loc>https://nyu.sh/portfolio/Poems/metro/</loc>
+    <loc>https://nyu.sh/portfolio/Poems/en/17/</loc>
   </url>
   <url>
-    <loc>https://nyu.sh/portfolio/Poems/city-like-a-zoo/</loc>
+    <loc>https://nyu.sh/portfolio/Poems/en/e-er-ni-nuo/</loc>
   </url>
   <url>
-    <loc>https://nyu.sh/portfolio/Poems/cheesecake-in-brooklyn/</loc>
+    <loc>https://nyu.sh/portfolio/Poems/en/chu-zou/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/jiu-yi-xia/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/ai-de-xiao-shi-ti/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/dan/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/qing-ai-wo/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/nv-ren-jia/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/si-nian/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/tian-ni/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/ye-zhen/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/bu-luo-ke-jiu/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/belgrade/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/ren-ren-you-fen/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/chun-shui/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/qiu-ye-qi-nian/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/lin-xing-zeng-stis-xue-sheng/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/wa-er-deng-hu/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/xi-lou-zhong-qiu/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/kan-ke/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/quan-xue-si-shou/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/jia-zhou-shi-san-shou/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/niu-yue-chun/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/gao-tie-xiao-yuan-ri/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/da-shi-mi-si-shu/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/tai-feng-can-hong-deng-lin-shang-hai-ji/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/di-tie-cheng-shi-dong-wu-yuan/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/ye-chu-shu-ye-ge/</loc>
+  </url>
+  <url>
+    <loc>https://nyu.sh/portfolio/Poems/en/bu-lu-ke-lin-de-zhi-shi-dan-gao/</loc>
   </url>
   <url>
     <loc>https://nyu.sh/work/</loc>

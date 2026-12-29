@@ -15,9 +15,11 @@
     <meta property="og:description" content="Su Han (苏汉), also known as Han Su, studied at NYU Shanghai and MIT. Explore creative coding, photography, poetry and the Politics of Code blog.">
     <meta name="twitter:card" content="summary">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","@id":"https://nyu.sh/#page","url":"https://nyu.sh/","name":"Portfolio | 苏汉","description":"Su Han (苏汉), also known as Han Su, studied at NYU Shanghai and MIT. Explore creative coding, photography, poetry and the Politics of Code blog.","inLanguage":"en","isPartOf":{"@id":"https://nyu.sh/#website"},"author":{"@type":"Person","@id":"https://nyu.sh/#person","name":"Su Han","alternateName":["Han Su","苏汉"],"url":"https://nyu.sh/"},"mainEntity":{"@id":"https://nyu.sh/#person"}},{"@type":"Person","@id":"https://nyu.sh/#person","name":"Su Han","alternateName":["Han Su","苏汉"],"url":"https://nyu.sh/","sameAs":["https://github.com/suhan1996","https://www.linkedin.com/in/han-su/","https://shanghai.nyu.edu/stories/alumni-voices-su-han-18","https://cmsw.mit.edu/profile/han-su/"],"alumniOf":[{"@type":"CollegeOrUniversity","name":"NYU Shanghai"},{"@type":"CollegeOrUniversity","name":"Massachusetts Institute of Technology"}]},{"@type":"WebSite","@id":"https://nyu.sh/#website","url":"https://nyu.sh/","name":"Su Han","alternateName":["苏汉","Han Su","nyu.sh"],"publisher":{"@id":"https://nyu.sh/#person"}}]}</script>
+    <link rel="stylesheet" href="/main/navigation.css">
+    <script defer src="/main/navigation.js" data-up=""></script>
     <!-- search:end -->
     <link rel="icon" type="image/svg+xml" href="/main/sh.svg">
-    <link rel="stylesheet" href="/main/main.min.css?v=2cd9ccb">
+    <link rel="stylesheet" href="/main/main.min.css?v=mobile-home">
     <link rel="stylesheet" href="/portfolio/Poems/fonts/font-awesome-4.3.0/css/font-awesome.min.css">
     <!-- Global Site Tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-110173205-1"></script>
@@ -32,7 +34,7 @@
 <body>
     <main class="p-index-page">
         <header class="p-index-header">
-            <h1 class="p-index-header__name" aria-label="Su Han 苏汉"><span class="hv">s</span><span class="hv">h</span> <span lang="zh-Hans"><span class="hv">苏</span><span class="hv">汉</span></span></h1>
+            <h1 class="p-index-header__name" aria-label="Su Han 苏汉"><span>sh</span> <span lang="zh-Hans">苏汉</span></h1>
             <p class="p-index-header__education"><a href="https://shanghai.nyu.edu/stories/alumni-voices-su-han-18" aria-label="Su Han at NYU Shanghai, class of 2018">nyu'18</a> <a href="https://cmsw.mit.edu/profile/han-su/" aria-label="Han Su at MIT, class of 2020">mit'20</a></p>
         </header>
         <p class="p-index-content__excerpt"><span>communication brings happiness</span> <span lang="zh-Hans">交流越多越快乐</span></p>
@@ -46,6 +48,30 @@
             <a href="mailto:hansu@alum.mit.edu" aria-label="Email hansu@alum.mit.edu" title="hansu@alum.mit.edu"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>
         </nav>
     </main>
+    <script>
+        // Keep whole phrases in the markup and normal word breaks between them.
+        const phrases = document.querySelectorAll(
+            '.p-index-header__name > span, .p-index-header__education a, .p-index-content__excerpt > span, .p-index-content__link a'
+        );
+        for (const phrase of phrases) {
+            phrase.replaceChildren(...Array.from(phrase.textContent, character => {
+                if (character === ' ') return character;
+                const letter = document.createElement('span');
+                letter.className = 'hv';
+                letter.textContent = character;
+                return letter;
+            }));
+        }
+
+        // Draw without replacement so even the short name gets all three colors.
+        const palette = ['red', 'green', '#0066FF']; // VoceSpace blue
+        const remaining = [];
+        for (const target of document.querySelectorAll('.hv, .social a')) {
+            if (!remaining.length) remaining.push(...palette);
+            const pick = Math.floor(Math.random() * remaining.length);
+            target.style.setProperty('--hover-color', remaining.splice(pick, 1)[0]);
+        }
+    </script>
     <script async="" src="main/analytics.js"></script>
     <script>
       (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){

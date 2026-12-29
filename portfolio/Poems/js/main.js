@@ -1,225 +1,177 @@
-/**
- * main.js
- * http://www.codrops.com
- *
- * Licensed under the MIT license.
- * http://www.opensource.org/licenses/mit-license.php
- * 
- * Copyright 2015, Codrops
- * http://www.codrops.com
- */
-(function() {
+// The grid and both editions share a reader. Keep real links for direct visits,
+// opening in a separate tab and browsers that cannot load the other edition.
+(() => {
+    const grid = document.querySelector('.grid');
+    const content = document.querySelector('.content');
+    const scroller = content.querySelector('.scroll-wrap');
+    const close = content.querySelector('.close-button');
+    const sidebar = document.querySelector('.sidebar');
+    const menu = document.getElementById('menu-toggle');
+    const articles = [...content.querySelectorAll('article')];
+    const cards = () => [...grid.querySelectorAll('.grid__item')];
+    const slugs = cards().map(card => card.getAttribute('href').replace(/^en\//, ''));
+    const paths = new Map([...sidebar.querySelectorAll('nav a')].map(a => [a.lang, a.pathname]));
+    const editions = new Map();
+    let current = -1;
+    let sequence = 0;
 
-	var bodyEl = document.body,
-		docElem = window.document.documentElement,
-		support = { transitions: Modernizr.csstransitions },
-		// transition end event name
-		transEndEventNames = { 'WebkitTransition': 'webkitTransitionEnd', 'MozTransition': 'transitionend', 'OTransition': 'oTransitionEnd', 'msTransition': 'MSTransitionEnd', 'transition': 'transitionend' },
-		transEndEventName = transEndEventNames[ Modernizr.prefixed( 'transition' ) ],
-		onEndTransition = function( el, callback ) {
-			var onEndCallbackFn = function( ev ) {
-				if( support.transitions ) {
-					if( ev.target != this ) return;
-					this.removeEventListener( transEndEventName, onEndCallbackFn );
-				}
-				if( callback && typeof callback === 'function' ) { callback.call(this); }
-			};
-			if( support.transitions ) {
-				el.addEventListener( transEndEventName, onEndCallbackFn );
-			}
-			else {
-				onEndCallbackFn();
-			}
-		},
-		gridEl = document.getElementById('theGrid'),
-		sidebarEl = document.getElementById('theSidebar'),
-		gridItemsContainer = gridEl.querySelector('section.grid'),
-		contentItemsContainer = gridEl.querySelector('section.content'),
-		gridItems = gridItemsContainer.querySelectorAll('.grid__item'),
-		contentItems = contentItemsContainer.querySelectorAll('.content__item'),
-		closeCtrl = contentItemsContainer.querySelector('.close-button'),
-		permalink = document.createElement('a'),
-		current = -1,
-		lockScroll = false, xscroll, yscroll,
-		isAnimating = false,
-		menuCtrl = document.getElementById('menu-toggle'),
-		menuCloseCtrl = sidebarEl.querySelector('.close-button');
+    // Only text and navigation change. Leave the actual players in the document.
+    function edition(doc) {
+        const lang = doc.documentElement.lang;
+        const works = [...doc.querySelectorAll('article.content__item')];
+        const texts = [...doc.querySelectorAll([
+            'title', 'head meta[name="description"]', 'head meta[property^="og:"]',
+            'link[rel="canonical"]', 'script[type="application/ld+json"]',
+            '.sidebar h1', '.codrops-demos', '.codrops-icon--prev', '#menu-toggle span',
+            '.content .close-button span', '.grid__item', 'article h2', 'article .meta--full',
+            'article p', 'article video a', 'article audio a'
+        ].join(','))];
+        const links = [...doc.querySelectorAll('.grid__item')];
+        if (works.length !== slugs.length || links.length !== slugs.length ||
+            links.some((a, i) => a.getAttribute('href').replace(/^en\//, '') !== slugs[i])) {
+            throw new Error('Incompatible poem archives');
+        }
+        works.forEach((work, i) => {
+            work.querySelector('h2').id = 'title-' + i;
+            const parts = work.querySelectorAll('.meta--full');
+            parts.forEach((meta, j) => {
+                const fragment = parts.length > 1 ? '#poem-' + (j + 1) : '';
+                const bookmark = doc.createElement('a');
+                bookmark.rel = 'bookmark';
+                bookmark.href = links[i].getAttribute('href') + fragment;
+                bookmark.textContent = { 'zh-Hans': '单页阅读', 'zh-Hant': '單頁閱讀', en: 'Permalink' }[work.lang];
+                const translation = doc.createElement('a');
+                translation.className = 'translation';
+                translation.href = (lang === 'en' ? '' : 'en/') + slugs[i] + fragment;
+                translation.lang = translation.hreflang = lang === 'en' ? 'zh' : 'en';
+                translation.textContent = lang === 'en' ? '中文原文' : 'English';
+                meta.append(bookmark, translation);
+            });
+        });
+        return {
+            lang, texts, languages: works.map(article => article.lang),
+            labels: works.map(article => article.querySelector('h2').textContent),
+            menuLabel: doc.querySelector('.sidebar .close-button').getAttribute('aria-label'),
+            closeLabel: doc.querySelector('.content .close-button span').textContent
+        };
+    }
 
-	/**
-	 * gets the viewport width and height
-	 * based on http://responsejs.com/labs/dimensions/
-	 */
-	function getViewport( axis ) {
-		var client, inner;
-		if( axis === 'x' ) {
-			client = docElem['clientWidth'];
-			inner = window['innerWidth'];
-		}
-		else if( axis === 'y' ) {
-			client = docElem['clientHeight'];
-			inner = window['innerHeight'];
-		}
-		
-		return client < inner ? inner : client;
-	}
-	function scrollX() { return window.pageXOffset || docElem.scrollLeft; }
-	function scrollY() { return window.pageYOffset || docElem.scrollTop; }
+    let active = edition(document);
+    editions.set(location.pathname, active);
+    async function load(path) {
+        if (editions.has(path)) return editions.get(path);
+        const response = await fetch(path, {mode: 'same-origin'});
+        if (!response.ok) throw new Error('Cannot load translated archive');
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const next = edition(doc);
+        if (next.texts.length !== active.texts.length ||
+            next.texts.some((node, i) => node.tagName !== active.texts[i].tagName)) {
+            throw new Error('Incompatible translations');
+        }
+        editions.set(path, next);
+        return next;
+    }
 
-	function init() {
-		initEvents();
-	}
+    function switchLanguage(next) {
+        if (active === next) return;
+        const lines = current < 0 ? cards() : [...articles[current].querySelectorAll('h2, p')];
+        const anchor = lines.findIndex(line => line.getBoundingClientRect().bottom > 0);
+        const top = lines[anchor]?.getBoundingClientRect().top;
+        active.texts.forEach((node, i) => node.replaceWith(next.texts[i]));
+        document.documentElement.lang = next.lang;
+        sidebar.querySelector('.close-button').setAttribute('aria-label', next.menuLabel);
+        close.setAttribute('aria-label', next.closeLabel);
+        articles.forEach((article, i) => {
+            article.lang = next.languages[i];
+            article.querySelector('video, audio')?.setAttribute('aria-label', next.labels[i]);
+        });
+        active = next;
+        if (anchor >= 0) {
+            const replacement = current < 0 ? cards()[anchor] : articles[current].querySelectorAll('h2, p')[anchor];
+            const dy = replacement.getBoundingClientRect().top - top;
+            if (current < 0) window.scrollBy(0, dy);
+            else scroller.scrollTop += dy;
+        }
+    }
 
-	function initEvents() {
-		permalink.rel = 'bookmark';
-		[].slice.call(gridItems).forEach(function(item, pos) {
-			// grid item click event
-			item.addEventListener('click', function(ev) {
-				// The card is also a real link for opening or saving the standalone page.
-				if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;
-				ev.preventDefault();
-				if(isAnimating || current === pos) {
-					return false;
-				}
-				isAnimating = true;
-				// index of current item
-				current = pos;
-				// simulate loading time..
-				classie.add(item, 'grid__item--loading');
-				setTimeout(function() {
-					classie.add(item, 'grid__item--animate');
-					// reveal/load content after the last element animates out (todo: wait for the last transition to finish)
-					setTimeout(function() { loadContent(item); }, 500);
-				}, 1000);
-			});
-		});
+    function toggleMenu(open) {
+        sidebar.classList.toggle('sidebar--open', open);
+        menu.setAttribute('aria-expanded', String(open));
+    }
+    function render() {
+        const next = editions.get(location.pathname);
+        if (!next) return location.reload();
+        switchLanguage(next);
+        toggleMenu(false);
+        const index = slugs.indexOf(history.state?.reader);
+        if (current === index) return;
+        const last = current;
+        if (last >= 0) {
+            articles[last].querySelector('audio, video')?.pause();
+            articles[last].classList.remove('content__item--show');
+        }
+        current = index;
+        const open = index >= 0;
+        document.body.classList.toggle('view-single', open);
+        document.body.classList.toggle('noscroll', open);
+        grid.inert = open;
+        content.classList.toggle('content--show', open);
+        close.classList.toggle('close-button--show', open);
+        if (open) {
+            const article = articles[index];
+            article.classList.add('content__item--show');
+            content.setAttribute('aria-labelledby', article.querySelector('h2').id);
+            scroller.scrollTop = 0;
+            close.focus({preventScroll: true});
+        } else if (last >= 0) {
+            cards()[last].focus({preventScroll: true});
+        }
+    }
 
-		closeCtrl.addEventListener('click', function() {
-			// hide content
-			hideContent();
-		});
-
-		// keyboard esc - hide content
-		document.addEventListener('keydown', function(ev) {
-			if(!isAnimating && current !== -1) {
-				var keyCode = ev.keyCode || ev.which;
-				if( keyCode === 27 ) {
-					ev.preventDefault();
-					if ("activeElement" in document)
-    					document.activeElement.blur();
-					hideContent();
-				}
-			}
-		} );
-
-		// hamburger menu button (mobile) and close cross
-		menuCtrl.addEventListener('click', function() {
-			if( !classie.has(sidebarEl, 'sidebar--open') ) {
-				classie.add(sidebarEl, 'sidebar--open');	
-			}
-		});
-
-		menuCloseCtrl.addEventListener('click', function() {
-			if( classie.has(sidebarEl, 'sidebar--open') ) {
-				classie.remove(sidebarEl, 'sidebar--open');
-			}
-		});
-	}
-
-	function loadContent(item) {
-		// add expanding element/placeholder 
-		var dummy = document.createElement('div');
-		dummy.className = 'placeholder';
-
-		// set the width/heigth and position
-		dummy.style.WebkitTransform = 'translate3d(' + (item.offsetLeft - 5) + 'px, ' + (item.offsetTop - 5) + 'px, 0px) scale3d(' + item.offsetWidth/gridItemsContainer.offsetWidth + ',' + item.offsetHeight/getViewport('y') + ',1)';
-		dummy.style.transform = 'translate3d(' + (item.offsetLeft - 5) + 'px, ' + (item.offsetTop - 5) + 'px, 0px) scale3d(' + item.offsetWidth/gridItemsContainer.offsetWidth + ',' + item.offsetHeight/getViewport('y') + ',1)';
-
-		// add transition class 
-		classie.add(dummy, 'placeholder--trans-in');
-
-		// insert it after all the grid items
-		gridItemsContainer.appendChild(dummy);
-		
-		// body overlay
-		classie.add(bodyEl, 'view-single');
-
-		setTimeout(function() {
-			// expands the placeholder
-			dummy.style.WebkitTransform = 'translate3d(-5px, ' + (scrollY() - 5) + 'px, 0px)';
-			dummy.style.transform = 'translate3d(-5px, ' + (scrollY() - 5) + 'px, 0px)';
-			// disallow scroll
-			window.addEventListener('scroll', noscroll);
-		}, 25);
-
-		onEndTransition(dummy, function() {
-			// add transition class 
-			classie.remove(dummy, 'placeholder--trans-in');
-			classie.add(dummy, 'placeholder--trans-out');
-			// position the content container
-			contentItemsContainer.style.top = scrollY() + 'px';
-			// show the main content container
-			classie.add(contentItemsContainer, 'content--show');
-			// show content item:
-			var article = contentItems[current];
-			if (item.getAttribute('href') !== '#') {
-				permalink.href = item.href;
-				permalink.lang = article.lang;
-				permalink.textContent = { 'zh-Hans': '单页阅读', 'zh-Hant': '單頁閱讀', 'en': 'Permalink' }[article.lang];
-				article.querySelector('.meta--full').appendChild(permalink);
-			}
-			classie.add(article, 'content__item--show');
-			// show close control
-			classie.add(closeCtrl, 'close-button--show');
-			// sets overflow hidden to the body and allows the switch to the content scroll
-			classie.addClass(bodyEl, 'noscroll');
-
-			isAnimating = false;
-		});
-	}
-
-	function hideContent() {
-		var gridItem = gridItems[current], contentItem = contentItems[current];
-
-		var media = contentItem.querySelector('audio, video');
-		if (media) media.pause();
-
-		classie.remove(contentItem, 'content__item--show');
-		classie.remove(contentItemsContainer, 'content--show');
-		classie.remove(closeCtrl, 'close-button--show');
-		classie.remove(bodyEl, 'view-single');
-
-		setTimeout(function() {
-			var dummy = gridItemsContainer.querySelector('.placeholder');
-
-			classie.removeClass(bodyEl, 'noscroll');
-
-			dummy.style.WebkitTransform = 'translate3d(' + gridItem.offsetLeft + 'px, ' + gridItem.offsetTop + 'px, 0px) scale3d(' + gridItem.offsetWidth/gridItemsContainer.offsetWidth + ',' + gridItem.offsetHeight/getViewport('y') + ',1)';
-			dummy.style.transform = 'translate3d(' + gridItem.offsetLeft + 'px, ' + gridItem.offsetTop + 'px, 0px) scale3d(' + gridItem.offsetWidth/gridItemsContainer.offsetWidth + ',' + gridItem.offsetHeight/getViewport('y') + ',1)';
-
-			onEndTransition(dummy, function() {
-				// reset content scroll..
-				contentItem.parentNode.scrollTop = 0;
-				gridItemsContainer.removeChild(dummy);
-				classie.remove(gridItem, 'grid__item--loading');
-				classie.remove(gridItem, 'grid__item--animate');
-				lockScroll = false;
-				window.removeEventListener( 'scroll', noscroll );
-			});
-			
-			// reset current
-			current = -1;
-		}, 25);
-	}
-
-	function noscroll() {
-		if(!lockScroll) {
-			lockScroll = true;
-			xscroll = scrollX();
-			yscroll = scrollY();
-		}
-		window.scrollTo(xscroll, yscroll);
-	}
-
-	init();
-
+    function dismiss() {
+        if (current >= 0) history.go(-(history.state?.readerDepth || 1));
+    }
+    menu.addEventListener('click', () => toggleMenu(true));
+    sidebar.querySelector('.close-button').addEventListener('click', () => {
+        toggleMenu(false);
+        menu.focus();
+    });
+    close.setAttribute('aria-label', active.closeLabel);
+    close.addEventListener('click', dismiss);
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || document.fullscreenElement) return;
+        if (sidebar.classList.contains('sidebar--open')) toggleMenu(false);
+        else dismiss();
+    });
+    document.addEventListener('click', async event => {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        const link = event.target.closest('.grid__item, .codrops-demos a, .meta--full .translation');
+        if (!link) return;
+        event.preventDefault();
+        const request = ++sequence;
+        if (link.matches('.grid__item')) {
+            const reader = slugs[cards().indexOf(link)];
+            history.pushState({...history.state, reader, readerDepth: 1}, '');
+            render();
+            return;
+        }
+        const lang = link.lang === 'en' ? 'en' : 'zh-Hans';
+        const path = paths.get(lang);
+        if (active.lang === lang) return toggleMenu(false);
+        try {
+            await load(path);
+            if (request !== sequence) return;
+            const state = {...history.state};
+            if (state.reader) state.readerDepth++;
+            history.pushState(state, '', path);
+            render();
+        } catch {
+            if (request === sequence) location.assign(link.href);
+        }
+    });
+    window.addEventListener('popstate', () => {
+        ++sequence;
+        render();
+    });
+    render();
 })();

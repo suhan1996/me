@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 from blog import posts
-from poems import poems
+from poems import english_archive, poems
 
 SITE = "https://nyu.sh"
 CODE = "/portfolio/CreativeCoding/"
@@ -44,7 +44,7 @@ def write(path, text):
 
 
 def head(path, title, description, *, lang="en", kind="CollectionPage", images=(),
-         section=None, work=None):
+         section=None, work=None, alternate=None):
     """Create the page metadata and register its canonical URL for the sitemap."""
     if path in PAGES:
         raise ValueError("Duplicate path " + path)
@@ -87,6 +87,10 @@ def head(path, title, description, *, lang="en", kind="CollectionPage", images=(
         f'<meta property="og:title" content="{esc(title if path != "/" else "Su Han · 苏汉 | Portfolio")}">',
         f'<meta property="og:description" content="{esc(description)}">',
     ]
+    if alternate:
+        zh, en = (alternate, path) if lang == "en" else (path, alternate)
+        tags.extend([f'<link rel="alternate" hreflang="zh" href="{SITE}{zh}">',
+                     f'<link rel="alternate" hreflang="en" href="{SITE}{en}">'])
     preview = next((img for img in images if not img.lower().endswith(".svg")), None)
     if preview:
         tags += [f'<meta property="og:image" content="{esc(preview)}">',
@@ -96,12 +100,20 @@ def head(path, title, description, *, lang="en", kind="CollectionPage", images=(
     schema = json.dumps({"@context": "https://schema.org", "@graph": graph},
                         ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     tags.append(f'<script type="application/ld+json">{schema}</script>')
+    parent = section or {
+        "/": "", "/portfolio/": "/", INDEX: "/", "/portfolio/AugmentedRealityMenu/": CODE,
+    }.get(path, "/portfolio/")
+    tags.extend(['<link rel="stylesheet" href="/main/navigation.css">',
+                 f'<script defer src="/main/navigation.js" data-up="{parent}"></script>'])
+    if section and section.startswith(POETRY):
+        tags.append('<script defer src="/portfolio/Poems/js/translation.js"></script>')
     return "\n    ".join(tags)
 
 
-def collection(path, title, description, **kwargs):
+def collection(path, title, description, *, source=None, **kwargs):
     # Keep hand-written markup and interactive scripts intact.
-    source = file_for(path).read_text()
+    if source is None:
+        source = file_for(path).read_text()
     meta = head(path, title, description, **kwargs)
     if '<!-- search:start -->' not in source:
         source = re.sub(r'^[ \t]*<(?:meta name="(?:keywords|description)"|link rel="canonical")[^>]*>\n', '', source, flags=re.M)
@@ -144,6 +156,16 @@ def poem_body(item):
     for media in content.select("audio, video"):
         media["preload"] = "metadata"
     headings = content.find_all("h2")
+    target, label = ("zh", "中文原文") if item["lang"] == "en" else ("en", "English")
+    for i, heading in enumerate(headings, 1):
+        fragment = ""
+        if len(headings) > 1:
+            heading["id"] = f"poem-{i}"
+            fragment = "#" + heading["id"]
+        switch = content.new_tag("a", href=item["alternate"] + fragment, hreflang=target, lang=target)
+        switch["class"] = ["translation"]
+        switch.string = label
+        heading.find_next_sibling(class_="meta--full").append(switch)
     if len(headings) == 1 and headings[0].get_text(strip=True) == item["title"]:
         headings[0].name = "h1"
     else:
@@ -155,7 +177,7 @@ def poem_body(item):
 
 def layout(path, section, body, meta, lang="en", next_item=None):
     chinese = lang.startswith("zh")
-    byline = "苏汉" if chinese else "Su Han · 苏汉"
+    byline = "苏汉" if chinese else "Su Han" if section.startswith(POETRY) else "Su Han · 苏汉"
     index_label = "作品目录" if chinese else "Work index"
     navigation = f'<a href="{INDEX}">{index_label}</a>'
     if section == INDEX:
@@ -172,7 +194,7 @@ def layout(path, section, body, meta, lang="en", next_item=None):
     {meta}
     <link rel="icon" type="image/svg+xml" href="/main/sh.svg">
     <link rel="stylesheet" href="/politicsofcode/style.css">
-    <link rel="stylesheet" href="/main/work.css">
+    <link rel="stylesheet" href="/main/work.css?v=reader">
 </head>
 <body>
     <header class="work-header">
@@ -207,15 +229,17 @@ def details(section, items):
             work["genre"] = "Creative coding"
         else:
             body = poem_body(item)
-            title = f"{name} | 苏汉的诗 · Su Han" if lang != "en" else f"{name} | Poems by Su Han"
+            title = f"{name} | 苏汉的诗" if lang != "en" else f"{name} | Poems by Su Han"
             work["genre"] = "Poetry"
-            audio = BeautifulSoup(body, "html.parser").find("audio")
-            if audio:
-                work["audio"] = {"@type": "AudioObject", "name": name,
-                                 "contentUrl": urljoin(SITE + path, audio["src"])}
+            if lang == "en":
+                work["translationOfWork"] = {"@id": SITE + item["alternate"] + "#work"}
+            media = BeautifulSoup(body, "html.parser").find(["audio", "video"])
+            if media:
+                work[media.name] = {"@type": media.name.capitalize() + "Object", "name": name,
+                                    "contentUrl": urljoin(SITE + path, media["src"])}
         images = [img["src"] for img in BeautifulSoup(body, "html.parser").select("img[src]")]
         meta = head(path, title, item["description"], lang=lang, kind="WebPage",
-                    section=section, work=work, images=images)
+                    section=section, work=work, images=images, alternate=item.get("alternate"))
         layout(path, section, body, meta, lang, items[(i + 1) % len(items)] if len(items) > 1 else None)
 
 
@@ -260,10 +284,12 @@ def build():
                "Projects by Su Han in interactive media, web art, human-computer interaction and augmented reality, including Zoo, Rhyme Master and Webber.")
     collection(BLOG, "Politics of Code | Su Han 苏汉",
                "Essays by Su Han on how technology shapes public life, from AI products and private messaging to digital identity and internet governance.", kind="Blog")
-    collection(POETRY, "苏汉的诗与歌词 | Chinese Poems by Su Han",
-               "苏汉的中文诗歌与歌词，收录《春水》《瓦尔登湖》《厄尔尼诺》《就一下》《思念》等作品，部分作品附歌曲录音或视频。", lang="zh-Hans")
-    collection(POETRY + "english.html", "English Poems | Su Han 苏汉",
-               "Read Su Han’s English poetry, including Metro, City Like a Zoo and Cheesecake in Brooklyn.")
+    collection(POETRY, "苏汉的诗与歌词",
+               "苏汉的中文诗歌与歌词，收录《春水》《瓦尔登湖》《厄尔尼诺》《就一下》《思念》等作品，附英译、歌曲录音及视频。",
+               lang="zh-Hans", alternate=POETRY + "english.html")
+    collection(POETRY + "english.html", "Poems and Lyrics in Translation | Su Han",
+               "Read Su Han’s poems, lyrics and prose in English translation, with links to the Chinese originals, recordings and videos.",
+               source=english_archive(), alternate=POETRY)
     collection("/portfolio/AugmentedRealityMenu/", "Augmented Reality Menu Demo | Su Han 苏汉",
                "An interactive restaurant menu prototype by Su Han. Open the menu to explore dish descriptions and the augmented reality demo.", kind="WebPage")
     galleries = []

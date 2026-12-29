@@ -74,16 +74,26 @@
 	margin: -20px 0 0 -15px;
 }
 
-#og-expander {
-	position: absolute;
-	background: #ddd;
-	top: auto;
-	left: 0;
+/* Read a project over the grid, without moving the page underneath. */
+body.project-open { overflow: hidden; }
+dialog#og-expander {
+	position: fixed;
+	inset: 0;
 	width: 100%;
-	margin-top: 10px;
-	text-align: left;
-	height: 0;
-	overflow: hidden;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: white;
+	color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+	dialog#og-expander[open] { animation: open-project .18s ease-out; }
+	@keyframes open-project { from { opacity: 0; } }
 }
 
 .og-expander-inner {
@@ -96,6 +106,10 @@
 
 .og-close {
 	position: absolute;
+	border: 0;
+	background: white;
+	padding: 0;
+	z-index: 1;
 	width: 40px;
 	height: 40px;
 	top: 20px;
@@ -107,6 +121,7 @@
 .og-close::after {
 	content: '';
 	position: absolute;
+	left: 0;
 	width: 100%;
 	top: 50%;
 	height: 1px;
@@ -244,8 +259,14 @@
 
 @media screen and (max-width: 650px) {
 
-	.og-fullimg { display: none; }
-	.og-details { float: none; width: 100%; }
+	.og-expander-inner { padding: 72px 22px 35px; height: auto; }
+	.og-fullimg, .og-details { float: none; width: 100%; height: auto; overflow: visible; }
+	.og-fullimg img { max-height: 36vh; }
+	.og-details { padding: 0; }
+	.og-details h3 { padding-top: 1.25rem; }
+	.og-details a { font-size: .95em; margin-block: 1rem; }
+	.og-details p { line-height: 1.5; }
+	.og-close { width: 32px; height: 32px; }
 	
 }
 

@@ -53,10 +53,15 @@ main h2 {
 .poem h2 { margin-top: 3rem; }
 .poem .category { color: var(--accent); font: italic 1.1rem Georgia, serif; }
 .poem .meta { margin-bottom: 2rem; color: var(--muted); font: .85rem var(--sans); }
+.poem .translation { display: inline-block; margin-inline-start: 1em; color: var(--accent); }
 .poem audio, .poem video { width: min(100%, 22rem); margin: 0 auto 2rem; display: block; }
 .poem video { height: auto; max-height: 65vh; }
 .poem p { text-wrap: pretty; }
-.poem:lang(en) p { margin-block: .25em; }
+.poem:lang(en) p { min-height: 1em; margin-block: .15em; line-height: 1.7; }
+.poem:lang(en) p:has(br), .poem:lang(en) .poem-prose p, .poem:lang(en) p.prose-line {
+    margin-block: 1.15em;
+}
+.poem:lang(en) p.prose-line { text-align: left; }
 .catalog h1 span { white-space: nowrap; }
 .catalog h2 a { text-decoration: none; }
 .catalog .links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
