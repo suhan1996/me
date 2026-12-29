@@ -456,7 +456,7 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 600;
     text-transform: none;
     letter-spacing: .36em;
-    margin: 0 0 .8em;
+    margin: 0 0 .45em;
     padding-left: .36em
 }
 
@@ -474,20 +474,23 @@ h1, h2, h3, h4, h5, h6 {
     }
 }
 
-.p-index-header__url {
-    letter-spacing: .3em;
-    padding-left: .3em
+.p-index-header__education {
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: .18em;
+    word-spacing: .5em;
+    padding-left: .18em
 }
 
 @media all and (min-width: 569px) {
-    .p-index-header__url {
+    .p-index-header__education {
         font-size: 16px;
         font-size: 1rem
     }
 }
 
 @media all and (max-width: 568px) {
-    .p-index-header__url {
+    .p-index-header__education {
         font-size: 14px;
         font-size: .875rem
     }
