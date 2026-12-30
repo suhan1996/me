@@ -7,7 +7,37 @@ The [claim form](https://claim.nyu.sh/) lets someone with a verified `@nyu.edu` 
 - A page requires only a display name. An optional photo, a short bio and up to five public HTTPS links can be previewed in the browser before verification. The browser crops the photo to a square and sends a 256-pixel JPEG.
 - Use **edit page** on a published profile or type the prefix in the form and choose **load existing page**. Only the original verified mailbox can save changes. Switching between a page and a redirect replaces the previous content.
 - **Redirect** accepts an existing HTTPS address. The optional ChatGPT prompt helps users build a separate site. The claim service does not contact ChatGPT or Netlify.
-- The editor and public page share a template in `public/littlelink/render.js`. Public pages have no scripts. Styles and selected icons are vendored from LittleLink v3.11.0 with its [MIT license](public/littlelink/LICENSE.txt).
+- The editor and public page share a script-free profile template in `public/littlelink/render.js`. Styles and selected icons are vendored from LittleLink v3.11.0 with its [MIT license](public/littlelink/LICENSE.txt). Only pages with an animated background load the separate drawing frame.
+
+## Personal backgrounds
+
+Connect a client that supports Streamable HTTP to `http://127.0.0.1:8070/mcp` during development or `https://claim.nyu.sh/mcp` after deploying the claim service. The local endpoint requires a client running on the same computer. The only tool is `preview_background`. For example, ask your AI to do the following.
+
+> Draw slow, overlapping violet waves for lisa.nyu.sh. Keep the center quiet for my bio. Call preview_background with the prefix lisa and send me the full preview link.
+
+The tool takes a required `code` string and an optional `name` prefix. It validates the sketch and returns `structuredContent.previewUrl`. The complete link includes the source in a `#p5=` fragment. Anyone with the link can read it. The tool has no access to mail or profile storage. Keep the verification code in the claim form.
+
+Open the link to see the sketch behind the existing profile. You can also choose **+ background** and paste code or select **try example**. Move over the waves in [Afterglow](public/littlelink/example.js) and click or tap to send a pulse. Choose **use this background**, then verify the original NYU email to publish. To go back to a plain page, choose **edit background** and **remove background**, then verify again. The public source lives in `profile.background` in the same claim row as the bio. This uses the existing profile column.
+
+### Supported p5.js sketches
+
+Start the sketch with `// theme: dark` to use a dark profile card. Without that comment the card follows the visitor’s color scheme. For mouse and touch interactions use `mouseX`, `mouseY`, `pmouseX`, `pmouseY` and `mouseIsPressed` (1 or 0). Only gestures within the drawing frame reach the sketch.
+
+Use global-mode `function draw()` and an optional `function setup()`. The canvas fills the page automatically. The editor accepts up to 4,096 UTF-8 bytes, 512 total loop iterations and 512 shapes per frame. The drawing interpreter supports numeric variables, arithmetic, fixed `for` loops, p5 math, transforms, colors and basic shapes. See [the interpreter](public/littlelink/sketch.js) for the full list and limits.
+
+```js
+function draw() {
+  background('#f6f2ff');
+  noStroke();
+  fill(100, 60, 210, 90);
+  for (let i = 0; i < 60; i++) {
+    const y = height * (0.18 + 0.09 * sin(i * 0.14 + frameCount * 0.02));
+    circle(width * i / 60, y, 10);
+  }
+}
+```
+
+Acorn parses the source in the tool, browser and claim API. A sandboxed frame interprets the allowed commands using bundled p5.js, with no sketch access to the DOM, networking, external assets or form data. The animation targets 24 frames per second, pauses offscreen when the tab is hidden and shows a still frame with reduced motion. A drawing failure leaves the profile and links available.
 
 ## Ownership
 

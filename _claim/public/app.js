@@ -1,4 +1,5 @@
-import { renderPage } from './littlelink/render.js';
+import { renderPage, decodeSketch, backgroundUrl } from './littlelink/render.js';
+import { exampleSketch } from './littlelink/example.js';
 
 const byId = id => document.getElementById(id);
 const field = byId('name');
@@ -9,6 +10,16 @@ const site = byId('site');
 const links = byId('links');
 const draft = byId('draft');
 const displayName = byId('displayName');
+const background = byId('background');
+const art = byId('art');
+const artStatus = byId('artStatus');
+const frame = byId('profileFrame');
+const artFrame = byId('artFrame');
+let savedArt = '';
+let checkedArt = '';
+let inPreview = '';
+let previewTimer;
+let openingSketch = false;
 const errorText = byId('error');
 const preview = ['127.0.0.1', 'localhost'].includes(location.hostname);
 let pending;
@@ -76,17 +87,24 @@ function check(prefill = false) {
     try {
       const reply = await api('check?name=' + encodeURIComponent(name));
       if (field.value !== name) return;
-      if (reply.available) return status('✓ Available', 'ok');
+      if (reply.available) {
+        status('✓ Available', 'ok');
+        if (openingSketch) openImportedSketch();
+        return;
+      }
       status('Already claimed. Use the original email to edit.');
+      const hasDraft = Boolean(background.value.trim());
+      // Only prefill an explicit edit link. Partial prefixes typed in the form may belong to someone else.
       const canPrefill = prefill && !sending && !page.hidden && !displayName.value &&
         !byId('bio').value && !photo && !links.childElementCount;
       if (reply.profile) {
         byId('load').onclick = () => loadPage(reply.profile);
         byId('load').hidden = false;
         if (canPrefill) loadPage(reply.profile);
-      } else if (canPrefill) {
+      } else if (canPrefill && !hasDraft) {
         choose(false);
       }
+      if (openingSketch) openImportedSketch();
     } catch (err) {
       if (field.value === name) status(err.message, 'error');
     }
@@ -180,12 +198,16 @@ function loadPage(profile) {
   links.replaceChildren();
   byId('add').hidden = false;
   for (const link of profile.links) addLink(link);
+  if (!background.value.trim() || background.value === savedArt) {
+    setArt(profile.background || '');
+    checkedArt = savedArt = background.value;
+  }
   byId('load').hidden = true;
 }
 
-function content() {
+function content(previewName = '') {
   const inputs = page.hidden ? [byId('target')] : [...links.querySelectorAll('input[type=url]')];
-  if (!page.hidden) {
+  if (!page.hidden && !previewName) {
     displayName.setCustomValidity(displayName.value.trim() ? '' : 'Enter your display name.');
     if (!displayName.reportValidity()) return;
   }
@@ -196,7 +218,8 @@ function content() {
   if (page.hidden) return { target: byId('target').value.trim() };
   return {
     profile: {
-      displayName: displayName.value.trim(), bio: byId('bio').value.trim(), photo,
+      displayName: displayName.value.trim() || previewName, bio: byId('bio').value.trim(), photo,
+      ...(background.value.trim() ? { background: background.value } : {}),
       links: inputs.map(input => ({ label: input.previousElementSibling.value.trim(), url: input.value.trim() })),
     },
   };
@@ -213,17 +236,99 @@ const violetExample = {
   ],
 };
 
-function previewPage() {
+function clearImportedLink() {
+  if (location.hash.startsWith('#p5=')) history.replaceState(null, '', location.pathname + location.search);
+}
+function updateArtLabel() {
+  const active = Boolean(background.value.trim());
+  byId('clearArt').hidden = !active;
+  byId('sample').hidden = active;
+  byId('artLabel').textContent = active ? 'edit background' : '+ background';
+  byId('artError').textContent = '';
+  errorText.textContent = '';
+}
+function setArt(value) {
+  background.value = value;
+  updateArtLabel();
+}
+
+function showArtError(message) {
+  art.open = true;
+  background.focus();
+  byId('artError').textContent = message;
+}
+async function previewPage() {
+  const source = background.value.trim() ? background.value : '';
+  if (source) {
+    try {
+      const { validateSketch } = await import('./littlelink/sketch.js');
+      validateSketch(source);
+    } catch (error) {
+      return showArtError(error.message);
+    }
+    if (source !== background.value || page.hidden || details.hidden || draft.open) return;
+  }
   const empty = !photo && !displayName.value.trim() && !byId('bio').value.trim() &&
     ![...links.querySelectorAll('input')].some(input => input.value.trim());
-  const profile = empty ? violetExample : content()?.profile;
+  const example = empty && (!source || !field.value.trim());
+  const profile = example ? { ...violetExample, background: source } :
+    content(source ? field.value.trim() || 'Your name' : '')?.profile;
   if (!profile) return;
-  const name = empty ? 'violet' : field.value.trim() || field.placeholder;
-  const frame = draft.querySelector('iframe');
-  byId('previewTitle').textContent = empty ? 'Example page' : 'nyu.sh preview';
-  frame.title = empty ? 'Violet Chen example page' : 'Your page preview';
+  const name = example ? 'violet' : field.value.trim() || field.placeholder;
+  byId('previewTitle').textContent = example ? 'Example page' : 'nyu.sh preview';
+  frame.title = example ? 'Violet Chen example page' : 'Your page preview';
+  inPreview = source;
+  errorText.textContent = '';
+  artFrame.hidden = !source;
+  byId('useArt').hidden = true;
+  artStatus.hidden = !source;
+  artStatus.removeAttribute('data-error');
+  if (source) {
+    byId('artError').textContent = '';
+    artStatus.textContent = 'Loading background…';
+    previewTimer = setTimeout(artFailed, 12000);
+    artFrame.src = backgroundUrl(source);
+  }
   frame.srcdoc = renderPage(name, profile, { draft: true });
   draft.showModal();
+}
+
+function artFailed() {
+  checkedArt = '';
+  byId('useArt').hidden = true;
+  artStatus.textContent = 'Background unavailable. Check your sketch and try again.';
+  artStatus.setAttribute('data-error', '');
+}
+// Pass gestures to the artwork unless the preview needs to scroll to show all links.
+function fitPreview() {
+  const body = frame.contentDocument?.body;
+  frame.classList.toggle('scrollable', Boolean(body && body.scrollHeight > frame.clientHeight + 1));
+}
+frame.addEventListener('load', fitPreview);
+new ResizeObserver(fitPreview).observe(frame);
+window.addEventListener('message', event => {
+  if (!draft.open || !inPreview || event.origin !== 'null' || event.source !== artFrame.contentWindow) return;
+  if (event.data === 'nyush:background-ready') {
+    clearTimeout(previewTimer);
+    checkedArt = inPreview;
+    artStatus.hidden = true;
+    byId('useArt').hidden = false;
+  } else if (event.data === 'nyush:background-error') {
+    clearTimeout(previewTimer);
+    artStatus.hidden = false;
+    artFailed();
+  }
+});
+draft.addEventListener('close', () => {
+  clearTimeout(previewTimer);
+  inPreview = '';
+  artFrame.removeAttribute('src');
+  frame.removeAttribute('srcdoc');
+});
+
+function openImportedSketch() {
+  openingSketch = false;
+  if (background.value && !details.hidden && !page.hidden && !draft.open) previewPage();
 }
 
 async function copyPrompt() {
@@ -245,10 +350,17 @@ async function submit(event) {
   const confirming = event.currentTarget === verify;
   const data = confirming ? pending : content();
   if (!data) return;
+  if (!confirming && data.profile?.background && data.profile.background !== checkedArt) {
+    return previewPage();
+  }
   busy(true);
   try {
     if (confirming) {
       const saved = await api('confirm', { ...pending, code: byId('code').value });
+      savedArt = saved.profile?.background || '';
+      setArt(savedArt);
+      checkedArt = savedArt;
+      clearImportedLink();
       const update = pending.action === 'update';
       letters(address, saved.name + '.nyu.sh');
       address.href = preview ? '/preview/' + saved.name : 'https://' + saved.name + '.nyu.sh/';
@@ -268,6 +380,7 @@ async function submit(event) {
       byId('code').value = '';
       const update = sent.action === 'update';
       byId('review').textContent = (data.profile ? 'Personal page for ' + data.profile.displayName : 'Redirect to ' + data.target) +
+        (data.profile?.background ? ' with a public p5.js background' : '') +
         (sent.replaces ? '. This will replace your current ' + sent.replaces + '.' : '');
       letters(byId('confirm'), data.profile ? (update ? 'update page' : 'publish page') : (update ? 'update link' : 'claim address'));
     }
@@ -293,7 +406,39 @@ byId('add').onclick = () => addLink()?.focus();
 byId('photo').onchange = readPhoto;
 byId('removePhoto').onclick = () => setPhoto('');
 byId('preview').onclick = previewPage;
+background.addEventListener('input', () => {
+  clearImportedLink();
+  updateArtLabel();
+});
+byId('sample').onclick = () => {
+  setArt(exampleSketch);
+  previewPage();
+};
+byId('clearArt').onclick = () => {
+  clearImportedLink();
+  setArt('');
+  art.open = false;
+  art.querySelector('summary').focus();
+};
+byId('mcp').onclick = async () => {
+  const endpoint = location.origin + '/mcp';
+  try {
+    await navigator.clipboard.writeText(endpoint);
+    byId('mcp').textContent = 'copied';
+    setTimeout(() => { byId('mcp').textContent = 'copy MCP URL'; }, 2200);
+  } catch {
+    errorText.textContent = 'MCP URL · ' + endpoint;
+  }
+};
 byId('close').onclick = () => draft.close();
+byId('useArt').onclick = () => {
+  draft.close();
+  art.open = false;
+  if (!field.value.trim()) field.focus();
+  else if (!displayName.value.trim()) displayName.focus();
+  else if (!byId('email').value.trim()) byId('email').focus();
+  else byId('send').focus();
+};
 byId('copy').onclick = copyPrompt;
 details.addEventListener('submit', submit);
 verify.addEventListener('submit', submit);
@@ -301,7 +446,18 @@ byId('resend').addEventListener('click', submit);
 byId('change').addEventListener('click', () => showDetails());
 byId('again').addEventListener('click', () => showDetails(page.hidden ? byId('target') : displayName));
 const requested = new URLSearchParams(location.search).get('name');
+if (location.hash.startsWith('#p5=')) {
+  try {
+    setArt(decodeSketch(location.hash.slice(4)));
+    openingSketch = true;
+    art.open = true;
+  } catch {
+    showArtError('This background link is incomplete. Ask your AI for a new preview link.');
+  }
+}
 if (requested && requested.length <= 63) {
   field.value = requested;
   check(true);
+} else if (openingSketch) {
+  openImportedSketch();
 }

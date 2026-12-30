@@ -154,6 +154,25 @@ fieldset { margin: 0 0 1.375rem; padding: 0; min-width: 0; border: 0; }
 #load { margin-block: .5rem; }
 .field[for="bio"] { margin-top: 1rem; }
 .tools { margin-top: 1rem; }
+#art { margin-top: .5rem; }
+#art summary { cursor: pointer; padding: .65rem 0; letter-spacing: .045em; list-style: none; }
+#art summary::-webkit-details-marker { display: none; }
+#art summary:hover, #art[open] summary { color: #0066ff; }
+#art[open] { border-bottom: 1px solid #ddd; padding-bottom: .75rem; }
+#art p, #artStatus { font-size: .92rem; line-height: 1.4; color: #595957; }
+#art .tools { margin-block: .75rem; }
+#art .source { display: block; font-size: .95rem; margin: .95rem 0 .45rem; letter-spacing: .075em; }
+#background {
+  display: block; width: 100%; font: 14px/1.5 ui-monospace, Menlo, monospace;
+  padding: .75rem; text-align: left; resize: vertical; margin-bottom: .5rem;
+  border: 1px solid #cececb; border-radius: .55rem; color: #30302f; background: #fafaf9;
+}
+#clearArt { margin-top: .65rem; }
+#artStatus { padding: .65rem; }
+#artStatus[data-error], #art #artError { color: #ad2020; }
+#useArt { display: block; margin: .5rem auto; background: #30302f; border-color: #30302f; color: white; }
+#useArt:hover { background: #151515; }
+@media (pointer: coarse) { #background { font-size: 16px; } }
 .guide summary, .guide a { font-size: .96rem; letter-spacing: .035em; text-decoration: underline; text-underline-offset: .24em; }
 .guide summary:hover, .guide a:hover { color: #0066ff; }
 .link-row { display: grid; grid-template-columns: 1fr 1.7fr 44px; gap: .75rem; margin-top: .625rem; }
@@ -169,7 +188,10 @@ fieldset { margin: 0 0 1.375rem; padding: 0; min-width: 0; border: 0; }
 #draft { border: 0; padding: 0; width: min(94vw, 26rem); max-width: none; color: #444; }
 #draft::backdrop { background: rgb(0 0 0 / .36); }
 #draft > div { display: flex; align-items: center; gap: .5rem; justify-content: space-between; padding: .5rem 1rem; border-bottom: 1px solid #eee; }
-#draft iframe { width: 100%; height: min(77svh, 42rem); border: 0; display: block; }
+#draft .preview { position: relative; height: min(77svh, 42rem); color-scheme: light dark; }
+#draft:has(#artFrame:not([hidden])) .preview { height: min(72svh, max(10rem, 100svh - 10rem), 42rem); }
+#draft iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#artFrame:not([hidden]) + #profileFrame:not(.scrollable) { pointer-events: none; }
 .size::after, .field::after {
   content: '';
   position: absolute;

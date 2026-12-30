@@ -1,5 +1,5 @@
 // Adapted from LittleLink v3.11.0 (Seth Cottle, MIT). See LICENSE.txt.
-// Both the editor preview and the public page use this script-free template.
+// All drawing is confined to a separate sandbox. The profile itself stays script-free.
 const brands = new Map([
   ['github.com', 'github'], ['linkedin.com', 'linkedin'], ['instagram.com', 'instagram'],
   ['youtube.com', 'youtube'], ['youtu.be', 'youtube'], ['spotify.com', 'spotify'],
@@ -26,15 +26,33 @@ function button({ label, url }, draft) {
   </a>`;
 }
 
-export function renderPage(name, { displayName, photo, bio, links }, { draft = false, local = false } = {}) {
+export function decodeSketch(value) {
+  if (value.length > 5462 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('Invalid background link.');
+  const binary = atob(value.replaceAll('-', '+').replaceAll('_', '/'));
+  return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0)));
+}
+
+export function backgroundUrl(source) {
+  const bytes = new TextEncoder().encode(source);
+  const data = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  return '/littlelink/background.html#' + data;
+}
+
+function backgroundFrame(source) {
+  return `<iframe class="background" sandbox="allow-scripts" aria-hidden="true" tabindex="-1"
+    title="Animated background" referrerpolicy="no-referrer" src="${backgroundUrl(source)}"></iframe>`;
+}
+
+export function renderPage(name, { displayName, photo, bio, links, background }, { draft = false, local = false } = {}) {
   const portal = local ? '/' : 'https://claim.nyu.sh/';
+  const theme = /^\s*\/\/ *theme: *dark *(?:\r?\n|$)/i.test(background) ? 'dark' : 'auto';
   const title = escape(displayName);
   const handle = escape(name) + '.nyu.sh';
   const avatar = photo
     ? `<img class="avatar avatar--rounded" alt="" src="${escape(photo)}" width="112" height="112">`
     : `<div class="avatar monogram" aria-hidden="true">${escape(Array.from(displayName)[0].toUpperCase())}</div>`;
   return `<!doctype html>
-<html lang="en" class="theme-auto">
+<html lang="en" class="theme-${theme}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,7 +61,8 @@ export function renderPage(name, { displayName, photo, bio, links }, { draft = f
   <link rel="stylesheet" href="/littlelink/littlelink.css">
   <link rel="stylesheet" href="/littlelink/page.css">
 </head>
-<body>
+<body${background ? (draft ? ' class="themed draft"' : ' class="themed"') : ''}>
+  ${background && !draft ? backgroundFrame(background) : ''}
   <div class="container"><div class="column">
     <main>
       ${avatar}

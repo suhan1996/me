@@ -14,11 +14,13 @@ createServer(async (req, res) => {
     if (!['127.0.0.1:8070', 'localhost:8070'].includes(host) || !req.url.startsWith('/')) {
       return res.writeHead(400).end();
     }
-    if (origin !== undefined && origin !== `http://${host}`) {
+    const publicAsset = req.method === 'GET' && origin === 'null' && req.url.startsWith('/littlelink/');
+    if (!publicAsset && origin !== undefined && origin !== `http://${host}`) {
       return res.writeHead(403).end();
     }
 
     let url = new URL(site + req.url);
+    if (publicAsset && !url.pathname.startsWith('/littlelink/')) return res.writeHead(403).end();
     const match = /^\/preview\/([^/]+)\/?$/.exec(url.pathname);
     if (match) {
       const name = prefix(match[1]);

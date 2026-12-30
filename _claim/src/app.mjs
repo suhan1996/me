@@ -27,7 +27,8 @@ async function sendToSite(url, { DB, local }, method) {
     return new Response(method === 'HEAD' ? null : renderPage(name, profile, { local }), {
       headers: {
         ...headers, 'Content-Type': 'text/html; charset=utf-8',
-        'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" +
+          (profile.background ? "; frame-src 'self'" : ''),
       },
     });
   }
@@ -77,7 +78,7 @@ async function api(request, url, env, auth) {
   const profile = page ? readProfile(body.profile) : null;
   const target = page ? null : destination(body.target);
   if (page && (!profile || body.target !== undefined)) {
-    return error('Check your name, photo and links. Use up to five public https:// links.');
+    return error('Check your name, photo, background and links. Use up to five public https:// links.');
   }
   if (!page && (!target || target.length > 2048)) return error('Use a public https:// address outside nyu.sh.');
   const sending = url.pathname === '/api/send';
@@ -130,11 +131,15 @@ export async function handle(request, env, auth) {
     const read = ['GET', 'HEAD'].includes(request.method);
     if (read && url.protocol === 'https:' && !url.port && url.hostname.endsWith('.nyu.sh') &&
         url.pathname.startsWith('/littlelink/')) {
-      return await asset(url.pathname, request.method, headers) ?? unknown();
+      return await asset(url.pathname, request.method, headers, env.local ? undefined : url.origin) ?? unknown();
     }
     if (url.origin !== portal) {
       if (url.protocol !== 'https:' || url.port || !read) return unknown();
       return await sendToSite(url, env, request.method);
+    }
+    if (url.pathname === '/mcp') {
+      const { handleMcp } = await import('./mcp.mjs');
+      return await handleMcp(request, { local: env.local });
     }
     if (url.pathname.startsWith('/api/')) return await api(request, url, env, auth);
     return read ? await asset(url.pathname, request.method, headers) ?? unknown() : unknown();

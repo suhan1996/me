@@ -3,7 +3,7 @@
   "framework": null,
   "outputDirectory": "static",
   "functions": {
-    "api/index.mjs": { "includeFiles": "public/**", "maxDuration": 30 }
+    "api/index.mjs": { "includeFiles": "{public/**,node_modules/acorn/{dist/acorn.mjs,LICENSE},node_modules/p5/{lib/p5.min.js,license.txt}}", "maxDuration": 30 }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }

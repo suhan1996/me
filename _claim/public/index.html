@@ -46,6 +46,19 @@
           <textarea id="bio" rows="2" maxlength="280" placeholder="a little about you"></textarea>
         </label>
         <div id="links"></div>
+        <details id="art">
+          <summary><span id="artLabel">+ background</span></summary>
+          <p>Connect your AI to nyu.sh using the MCP URL. Ask it to draw a p5.js background with <strong>preview_background</strong>, or paste a sketch below.</p>
+          <div class="tools">
+            <button type="button" id="mcp" class="minor">copy MCP URL</button>
+            <button type="button" id="sample" class="minor">try example</button>
+          </div>
+          <label class="source" for="background">p5.js background</label>
+          <textarea id="background" rows="6" maxlength="4096" spellcheck="false" autocorrect="off" autocapitalize="none" autocomplete="off" aria-describedby="limits" placeholder="function draw() {&#10;  background('#eee6ff');&#10;}"></textarea>
+          <p id="limits">Drawing only · 4 KB max · public when saved</p>
+          <p id="artError" role="alert"></p>
+          <button type="button" class="minor" id="clearArt" hidden>remove background</button>
+        </details>
         <div class="tools">
           <button type="button" class="minor" id="add">+ add a link</button>
           <button type="button" class="minor" id="preview">preview page</button>
@@ -94,7 +107,12 @@
   </main>
   <dialog id="draft" aria-labelledby="previewTitle">
     <div><span id="previewTitle">nyu.sh preview</span><button type="button" class="minor" id="close">back to editor</button></div>
-    <iframe title="Your page preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    <section class="preview">
+      <iframe id="artFrame" title="Animated background" sandbox="allow-scripts" referrerpolicy="no-referrer" aria-hidden="true" tabindex="-1" hidden></iframe>
+      <iframe id="profileFrame" title="Your page preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    </section>
+    <p id="artStatus" role="status" hidden></p>
+    <button id="useArt" type="button" hidden>use this background</button>
   </dialog>
   <template id="linkRow">
     <div class="link-row">
