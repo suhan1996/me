@@ -28,7 +28,7 @@
       </div>
       <div class="choices" role="group" aria-label="Address type">
         <button class="letters" id="pageChoice" type="button" aria-pressed="true">create a page</button>
-        <button class="letters" id="siteChoice" type="button" aria-pressed="false">link a site</button>
+        <button class="letters" id="siteChoice" type="button" aria-pressed="false">redirect</button>
       </div>
       <fieldset id="page" aria-label="LittleLink page">
         <div class="identity">
@@ -38,12 +38,12 @@
             <span id="photoText">+ photo</span>
           </label>
           <label class="field" for="displayName"><span class="letters">display name</span>
-            <input id="displayName" maxlength="64" autocomplete="name" placeholder="Your name" required>
+            <input id="displayName" maxlength="64" autocomplete="name" placeholder="your name" required>
           </label>
         </div>
         <button class="minor" type="button" id="removePhoto" hidden>remove photo</button>
         <label class="field" for="bio"><span class="letters">bio</span>
-          <textarea id="bio" rows="2" maxlength="280" placeholder="A little about you"></textarea>
+          <textarea id="bio" rows="2" maxlength="280" placeholder="a little about you"></textarea>
         </label>
         <div id="links"></div>
         <div class="tools">

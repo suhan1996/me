@@ -6,7 +6,7 @@ The [claim form](https://claim.nyu.sh/) lets someone with a verified `@nyu.edu` 
 
 - A page requires only a display name. An optional photo, a short bio and up to five public HTTPS links can be previewed in the browser before verification. The browser crops the photo to a square and sends a 256-pixel JPEG.
 - Use **edit page** on a published profile or type the prefix in the form and choose **load existing page**. Only the original verified mailbox can save changes. Switching between a page and a redirect replaces the previous content.
-- **Link a site** accepts an existing HTTPS address. The optional ChatGPT prompt helps users build a separate site. The claim service does not contact ChatGPT or Netlify.
+- **Redirect** accepts an existing HTTPS address. The optional ChatGPT prompt helps users build a separate site. The claim service does not contact ChatGPT or Netlify.
 - The editor and public page share a template in `public/littlelink/render.js`. Public pages have no scripts. Styles and selected icons are vendored from LittleLink v3.11.0 with its [MIT license](public/littlelink/LICENSE.txt).
 
 ## Ownership
